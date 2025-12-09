@@ -37,7 +37,6 @@ int init_fdarr(fdarr_t* arr, size_t c) {
 	}
 
 	arr->fdarr = NULL;
-
 	if(reserve(arr, c) < 0) return(-1);
 	arr->sz = 0;
 

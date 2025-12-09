@@ -5,7 +5,7 @@
 #include <stdio.h>
 
 typedef struct topic_list {
-	tinfo_t* topic;
+	tinfo_t topic;
 	struct topic_list* next;
 	struct topic_list* prev;
 } tlist_t;

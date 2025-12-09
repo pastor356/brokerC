@@ -40,4 +40,3 @@ sc: $(SHAREDOBJ) $(CLIENTOBJ) $(SERVOBJ)
 test_%: $(TESTDIR)/test_%.c $(word 1, $(SERVOBJ)) $(word 1, $(CLIENTOBJ)) $(SHAREDOBJ)
 	@echo "TEST RULE"
 	$(CC) $(CFLAGS) $^ -o $(TESTDIR)/$@
-	$(TESTDIR)/$@

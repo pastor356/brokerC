@@ -64,8 +64,8 @@ void sigint(int signo) {
 }
 	
 
-int init_tinfo(tinfo_t* topic, const char* topic_name) {
-	if(!topic && !topic_name) {
+int init_tinfo(tinfo_t* topic, const char* topicname) {
+	if(!topic) {
 		printf("%s: bad params\n", __func__);
 		return(-1);
 	}
@@ -87,10 +87,24 @@ int init_tinfo(tinfo_t* topic, const char* topic_name) {
 	}
 
 	pthread_mutex_init(&topic->m, NULL);
-	strcpy(topic->topic_name, topic_name);
+	strcpy(topic->topic_name, topicname);
 
 	return(0);
 }
+
+int set_topicname_tinfo(tinfo_t* topic, const char* topicname) { 
+	if(!topic && !topicname) {
+		printf("%s: bad params\n", __func__);
+		return(-1);
+	}
+
+	if(topic->topic_name) 
+		strcpy(topic->topic_name, topicname);
+
+	return(0);
+}
+
+
 
 
 int destroy_tinfo(tinfo_t* topic) {
@@ -103,11 +117,12 @@ int destroy_tinfo(tinfo_t* topic) {
 	destroy_fdarr(&(topic->prod_fdarr));
 	pthread_mutex_destroy(&topic->m);
 
-	if(topic->topic_name) 
+	if(topic->topic_name != NULL)
 		free(topic->topic_name);
 
 	return(0);
 }
+
 
 int deserialize(char* serbuf, msg_t* msg) {
 	if(!msg || !serbuf) {

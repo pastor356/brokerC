@@ -37,8 +37,10 @@ typedef struct topic_info {
 	pthread_mutex_t m;
 	fdarr_t prod_fdarr;
 } tinfo_t;
-int init_tinfo(tinfo_t* topic, const char* topic_name);
+int init_tinfo(tinfo_t* topic, const char* topicname);
 int destroy_tinfo(tinfo_t* topic);
+int set_topicname_tinfo(tinfo_t* topic, const char* topicname);
+
 
 
 typedef struct msg {
