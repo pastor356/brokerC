@@ -1,0 +1,28 @@
+#pragma once
+#include <poll.h>
+#include <stddef.h>
+#include <stdlib.h>
+#include <stdio.h>
+
+
+
+typedef struct fd_array {
+	struct pollfd* fdarr;
+	size_t sz;
+	size_t cap;
+} fdarr_t;
+
+int reserve(fdarr_t* arr, size_t cap);
+
+int init_fdarr(fdarr_t* arr, size_t c);
+int destroy_fdarr(fdarr_t* arr);
+
+int push_backp(fdarr_t* arr, struct pollfd* fd);
+int push_backf(fdarr_t* arr, int fd);
+
+/* 
+int push_frontp(fdarr_t* arr, struct pollfd* fd);
+int push_frontf(fdarr_t* arr, int fd);
+*/ 
+	
+		

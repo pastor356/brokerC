@@ -1,0 +1,18 @@
+#pragma once
+
+#include "header.h"
+#include <stdlib.h>
+#include <stdio.h>
+
+typedef struct topic_list {
+	tinfo_t* topic;
+	struct topic_list* next;
+	struct topic_list* prev;
+} tlist_t;
+
+tlist_t* create_node(tinfo_t* t, tlist_t* p, tlist_t* n);
+int push_back(tlist_t** root, tinfo_t* topic);
+int pop_back(tlist_t** root, tinfo_t* poped_topic);
+
+int release_node(tlist_t* node);
+int free_list(tlist_t** root); 
