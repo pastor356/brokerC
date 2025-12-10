@@ -80,6 +80,63 @@ int pop_back(tlist_t** root, tinfo_t* poped_topic) {
 	return(0);
 }
 
+int remove_at(tlist_t** root, int idx) {
+	if(!*root && idx < 0) {
+		printf("%s: bad params\n", __func__);
+		return(-1);
+	}
+
+	tlist_t* node_to_delete = NULL;
+	tlist_t* tmp = *root;
+
+	int c = 0;
+	while(tmp->next != NULL && c < idx) {
+		tmp = tmp->next;
+		++c;
+	}
+
+	if(c < idx) {
+		printf("%s: idx out of range\n", __func__);
+		return(-1);
+	}
+
+	if(c == 0) { // removing root
+			
+		// if root->next == NULL
+		// root is the only one node in list
+		if((*root)->next == NULL) { 
+			node_to_delete = *root;
+		} else {
+			tmp = *root;
+			node_to_delete = tmp;
+			*root = tmp->next;
+		}
+
+	} else {
+		
+		if(tmp->next == NULL) { // removing tail
+			node_to_delete = tmp;
+			tmp->prev->next = NULL;
+		} else { // removing from middle
+			tmp->prev->next = tmp->next;
+			tmp->next->prev = tmp->prev;
+			node_to_delete = tmp;
+		}	
+
+	}
+
+	if(release_node(node_to_delete) < 0) {
+		printf("%s: release_node() failed\n", __func__);
+		return(-1);
+	}
+
+	return(0);
+}
+
+
+
+
+
 
 
 
@@ -91,12 +148,6 @@ int release_node(tlist_t* node) {
 		return(-1);
 	}
 
-	/*
-	if(destroy_tinfo(&node->topic) < 0) {
-		printf("%s: destroy_tinfo failed\n", __func__);
-		return(-1);
-	}
-	*/
 
 	node->prev = NULL;
 	node->next = NULL;

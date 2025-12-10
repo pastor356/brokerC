@@ -11,8 +11,10 @@ typedef struct topic_list {
 } tlist_t;
 
 tlist_t* create_node(tinfo_t* t, tlist_t* p, tlist_t* n);
+
 int push_back(tlist_t** root, tinfo_t* topic);
 int pop_back(tlist_t** root, tinfo_t* poped_topic);
+int remove_at(tlist_t** root, int idx);
 
 int release_node(tlist_t* node);
 int free_list(tlist_t** root); 
