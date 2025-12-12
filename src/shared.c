@@ -70,12 +70,12 @@ int init_tinfo(tinfo_t* topic, const char* topicname) {
 		return(-1);
 	}
 
-	if(init_fdarr(&(topic->fdarr), 10) < 0) {
+	if(init_fdarr(&topic->fdarr, 10) < 0) {
 		printf("init_tinfo(): init_arr() failed\n");
 		return(-1);
 	}
 
-	if(init_fdarr(&(topic->prod_fdarr), 10) < 0) {
+	if(init_fdarr(&topic->prod_fdarr, 10) < 0) {
 		printf("init_tinfo(): init_arr() failed\n");
 		return(-1);
 	}
@@ -113,8 +113,8 @@ int destroy_tinfo(tinfo_t* topic) {
 		return(-1);
 	}
 
-	destroy_fdarr(&(topic->fdarr));
-	destroy_fdarr(&(topic->prod_fdarr));
+	destroy_fdarr(topic->fdarr);
+	destroy_fdarr(topic->prod_fdarr);
 	pthread_mutex_destroy(&topic->m);
 
 	if(topic->topic_name != NULL)

@@ -14,7 +14,7 @@ typedef struct fd_array {
 
 int reserve(fdarr_t* arr, size_t cap);
 
-int init_fdarr(fdarr_t* arr, size_t c);
+int init_fdarr(fdarr_t** arr, size_t c);
 int destroy_fdarr(fdarr_t* arr);
 
 int push_backp(fdarr_t* arr, struct pollfd* fd);

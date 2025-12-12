@@ -32,10 +32,10 @@ void sigint(int signo);
 
 
 typedef struct topic_info {
-	fdarr_t fdarr;
+	fdarr_t* fdarr;
 	char* topic_name;
 	pthread_mutex_t m;
-	fdarr_t prod_fdarr;
+	fdarr_t* prod_fdarr;
 } tinfo_t;
 int init_tinfo(tinfo_t* topic, const char* topicname);
 int destroy_tinfo(tinfo_t* topic);

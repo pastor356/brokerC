@@ -40,3 +40,4 @@ sc: $(SHAREDOBJ) $(CLIENTOBJ) $(SERVOBJ)
 test_%: $(TESTDIR)/test_%.c $(word 1, $(SERVOBJ)) $(word 1, $(CLIENTOBJ)) $(SHAREDOBJ)
 	@echo "TEST RULE"
 	$(CC) $(CFLAGS) $^ -o $(TESTDIR)/$@
+	valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes $(TESTDIR)/$@

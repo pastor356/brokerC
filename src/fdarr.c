@@ -30,15 +30,22 @@ int reserve(fdarr_t* arr, size_t cap) {
 
 
 
-int init_fdarr(fdarr_t* arr, size_t c) {
+int init_fdarr(fdarr_t** arr, size_t c) {
 	if(!arr) {
 		printf("%s: bad params\n", __func__);
 		return(-1);
 	}
 
-	arr->fdarr = NULL;
-	if(reserve(arr, c) < 0) return(-1);
-	arr->sz = 0;
+	*arr = (fdarr_t*) malloc(sizeof(fdarr_t));
+	
+	if(*arr == NULL) {
+		printf("%s: malloc() failed\n", __func__);
+		return(-1);
+	}
+
+	(*arr)->fdarr = NULL;
+	if(reserve(*arr, c) < 0) return(-1);
+	(*arr)->sz = 0;
 
 	return(0);
 }
@@ -53,6 +60,8 @@ int destroy_fdarr(fdarr_t* arr) {
 	if(arr->fdarr) free(arr->fdarr);
 	arr->fdarr = NULL;
 	arr->sz = arr->cap = 0;
+
+	free(arr);
 	
 	return(0);
 }
