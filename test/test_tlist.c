@@ -36,17 +36,6 @@ void print_list(tlist_t** root, const char* what) {
 }
 
 
-int main(void) {
-
-	test_2();
-
-	exit(EXIT_SUCCESS);
-}
-
-
-
-
-
 
 void test_2(void) {
 	tinfo_t topic1;
@@ -98,8 +87,6 @@ void test_2(void) {
 
 	remove_this(&root, &root->next);
 	print_list(&root, "remove_this(middle branch) test");
-
-
 
 
 	destroy_tinfo(&topic1);

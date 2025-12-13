@@ -43,13 +43,3 @@ int set_topicname_tinfo(tinfo_t* topic, const char* topicname);
 
 
 
-typedef struct msg {
-	uint32_t hsize;
-	uint32_t bsize;
-	char* header;
-	char* body;
-	uint8_t flags;
-} msg_t;
-int init_msg(msg_t* msg, int del);
-int serialize(msg_t* msg, char* serbuf);
-int deserialize(char* serbuf, msg_t* msg);
