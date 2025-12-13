@@ -33,6 +33,17 @@ void sigint(int signo) {
 }
 	
 
+tinfo_t* create_tinfo(void) {
+	tinfo_t* newtopic = (tinfo_t*) malloc(sizeof(tinfo_t));
+	if(!newtopic) {
+		printf("%s: malloc() failed\n", __func__);
+		return(NULL);
+	}
+
+	return(newtopic);
+}
+
+
 int init_tinfo(tinfo_t* topic, const char* topicname) {
 	if(!topic) {
 		printf("%s: bad params\n", __func__);
@@ -46,12 +57,15 @@ int init_tinfo(tinfo_t* topic, const char* topicname) {
 
 	if(init_fdarr(&topic->prod_fdarr, 10) < 0) {
 		printf("init_tinfo(): init_arr() failed\n");
+		destroy_fdarr(topic->fdarr);
 		return(-1);
 	}
 	
 	topic->topic_name = (char*) malloc(VBUFSIZ);
 	if(!topic->topic_name) {
 		printf("%s: malloc() failed\n", __func__);
+		destroy_fdarr(topic->fdarr);
+		destroy_fdarr(topic->prod_fdarr);
 		return(-1);
 	}
 
@@ -89,6 +103,7 @@ int destroy_tinfo(tinfo_t* topic) {
 	if(topic->topic_name != NULL)
 		free(topic->topic_name);
 
+	free(topic);
 	return(0);
 }
 

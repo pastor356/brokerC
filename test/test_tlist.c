@@ -151,3 +151,26 @@ void test_1(void) {
 	return;
 }
 
+
+void test_fabric_tinfo(void) {
+	tinfo_t* topic = create_tinfo();
+	init_tinfo(topic, "newtopic");
+
+	tinfo_t* topi2 = create_tinfo();
+	init_tinfo(topi2, "newtopic2");
+
+
+	tlist_t* root = create_node(topic, NULL, NULL);
+
+	for(size_t i = 0; i < 3; ++i) push_backf(topic->fdarr, 3*i);
+	push_back(&root, topi2);
+		
+	print_list(&root, "fabric test");
+
+	destroy_tinfo(topic);
+	free_list(&root);
+
+	return;
+}
+
+

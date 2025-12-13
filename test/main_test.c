@@ -5,9 +5,10 @@
 
 
 
-int main(void) {
-	test_2();
 
+int main(void) {
+
+	test_fabric_tinfo();
 	exit(EXIT_SUCCESS);
 }
 

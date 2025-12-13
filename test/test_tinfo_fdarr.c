@@ -1,5 +1,4 @@
-#include "header.h"
-#include "fdarr.h"
+#include "test_h/test.h"
 
 int print_fd(tinfo_t* topic) {
 	if(!topic) {
@@ -20,7 +19,8 @@ int print_fd(tinfo_t* topic) {
 }
 
 
-int main(void) {
+
+void test_tinfo_fdarr(void) {
 	printf("\n");
 	tinfo_t tinfo;
 
