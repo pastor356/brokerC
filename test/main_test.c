@@ -5,10 +5,8 @@
 
 
 
-
 int main(void) {
-
-	test_fabric_tinfo();
+	test_checkifexists();
 	exit(EXIT_SUCCESS);
 }
 

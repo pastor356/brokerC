@@ -19,10 +19,12 @@ int destroy_fdarr(fdarr_t* arr);
 
 int push_backp(fdarr_t* arr, struct pollfd* fd);
 int push_backf(fdarr_t* arr, int fd);
+int pop_backp(fdarr_t* arr, struct pollfd* poped_obj);
+int swap_back(fdarr_t* arr, int idx); 
+
 
 /* 
 int push_frontp(fdarr_t* arr, struct pollfd* fd);
 int push_frontf(fdarr_t* arr, int fd);
 */ 
-	
-		
+

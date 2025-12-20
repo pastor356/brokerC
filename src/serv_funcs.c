@@ -30,3 +30,33 @@ int init_serv(const char* path) {
 	return(fd);
 }
  
+
+void* thr_func(void* arg) {
+	if(!arg) {
+		printf("%s: bad params\n", __func__);
+		pthread_exit(NULL);
+	}
+
+	int retval = 42;
+	int poll_timeout = 1000;
+	tinfo_t* self_topic = (tinfo_t*) arg; 
+
+	pthread_mutex_lock(&self_topic->m);
+	poll(self_topic->fdarr->prod_fdarr, self_topic->prod_fdarr->sz, poll_timeout);
+
+	for(size_t i = 0; i < self_topic->fdarr->sz; ++i) {
+		if(self_topic->prod_fdarr->fdarr[i].revents & POLLIN) break;
+
+
+
+	
+
+
+
+
+
+
+
+	pthread_exit((void*)retval);
+}
+

@@ -218,3 +218,26 @@ int free_list(tlist_t** root) {
 	return(0);
 }
 
+
+
+int checkif_topic_exists(tlist_t* root, const char* topic) {
+	if(!root) {
+		printf("%s: bad params\n", __func__);
+		return(-1);
+	}
+
+	tlist_t* tmp = root;
+	int c = 0;
+
+	while(tmp->next != NULL) {
+		if(tmp->topic) {
+			if(strcmp(tmp->topic->topic_name, topic) == 0) return(c);
+		}
+		tmp = tmp->next;
+		++c;
+	}
+
+	if(strcmp(tmp->topic->topic_name, topic) == 0) return(c);
+
+	return(-1);
+}

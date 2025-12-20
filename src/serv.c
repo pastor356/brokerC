@@ -1,48 +1,129 @@
 #include "header.h"
 #include "fdarr.h"
+#include "list_tinfo.h"
+#include "msg.h"
+#include "client_info.h"
 
-int main(void) {
+
+int main(void) { 
 	int fd, cfd;
 	sigset_t set;
-	pthread_attr_t attr;
-	msg_t newclient_info;
+	char introduce_buf[VBUFSIZ];
+	ssize_t nbytesrcv;
+	pthread_attr_t attr; 
 
-	pthread_attr_init(&attr, PTHREAD_CREATE_JOINABLE);
-	sigemptyset(&set);
+	msg_t newclient_msg;
+	cinfo_t* newclient_info = NULL;
 
-	if(set_sigact(SIGINT, sigint, &set) < 0) {
-		printf("%s: set_sigact() failed\n", __FILE__);
+	tlist_t* root = NULL;
+	if((root = create_node(NULL, NULL, NULL)) == NULL) {
+		printf("create_node() failed\n");
+	}
+
+	if(init_msg(&newclient_msg, 0) < 0) {
+		printf("init_msg() failed\n");
 	}
 
 	if((fd = init_serv(SERVSOCK)) < 0) {
-		printf("%s: init_serv() failed\n", __FILE__);
+		printf("%s: init_serv() failed\n", __func__);
 	}
 
-	if(init_msg(&newclient_info) < 0) {
-		printf("%s: init_msg() failed\n", __FILE__);
+	if(sigemptyset(&set) < 0) {
+		printf("%s: sigemptyset() failed\n", __func__);
 	}
+
+	if(set_sigact(SIGINT, sigint, &set) < 0) {
+		printf("%s: set_sigact() failed\n", __func__);
+	}
+
+	pthread_attr_init(&attr);
+	pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_JOINABLE);
 
 	if(listen(fd, QLEN) < 0) {
-		perror("listen() in serv.c");
+		perror("listen()");
 	}
 
+	newclient_info = create_cinfo();
+	int topic_idx = -1;
+	tlist_t* currtopic = root;
+	tinfo_t* newtopic = NULL;
 	while(quitflag != 1) {
 		if((cfd = accept(fd, NULL, NULL)) < 0) {
-			perror("accept() in serv.c");
+			perror("\naccept()");
+			if(errno == EINTR) break;
+		}
+
+		// fill introduce_buf
+		if((nbytesrcv = recv(cfd, introduce_buf, VBUFSIZ, 0)) < 0) {
+			perror("recv() < 0 in main");
+		} else if(nbytesrcv == 0) {
+			printf("len(introduce_buf) == 0: new client sent empty msg\n");
+		}
+
+		// fill client_info
+		if(deserialize_cinfo(newclient_info, introduce_buf) < 0) {
+			printf("%s: deserialize_cinfo() failed\n", __func__);
+		}
+
+		
+		// check if topic exists
+		if((topic_idx = checkif_topic_exists(root, newclient_info->topic_name)) > 0) {
+			for(size_t i = 0; i < topic_idx; ++i) {
+				currtopic = currtopic->next;
+			}
+
+			if(newclient_info->role == PROD) {
+				push_backf(currtopic->topic->prod_fdarr, cfd);
+			} else if(newclient_info->role == CONS) {
+				push_backf(currtopic->topic->fdarr, cfd);
+			} else {
+				printf("unknown role for client. skipping\n");
+			}
+
+		} else if(topic_idx < 0) { // topic doesn't exists => time to create one
+			newtopic = create_tinfo();
+			init_tinfo(newtopic, newclient_info->topic_name);
+
+			if(newclient_info->role == PROD) {
+				push_backf(newtopic->prod_fdarr, cfd);
+			} else if(newclient_info->role == CONS){
+				push_backf(newtopic->fdarr, cfd);
+			} else {
+				printf("unknown role for client. skipping\n");
+			}
+
+			push_back(&root, newtopic);
+			
+			// create thread for topic:
+			pthread_create(newtopic->tid, &attr, thr_func, newtopic);
+
+			
 		}
 
 
+		// endcycle routine
+		newclient_info->role = 0;
+		memset(newclient_info->topic_name, 0, VBUFSIZ);
+		currtopic = root;
+
+	} // while(quitflag != 1)
 
 
 
-	} // while(quitflag != 1) 
 
-	pthread_attr_destroy(&attr);
 
+
+	currtopic = root;
+	while(currtopic->next != NULL) {
+		pthread_join(*currtopic->topic->tid, NULL);
+		destroy_tinfo(currtopic->topic);
+	}
+
+	init_msg(&newclient_msg, 1);
+
+	destroy_cinfo(newclient_info);
+	free_list(&root);
 
 	exit(EXIT_SUCCESS);
 }
-
-
-
 

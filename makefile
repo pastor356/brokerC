@@ -1,5 +1,5 @@
-CC 		:= gcc
-CFLAGS 	:= -g -Wall -Wpedantic -Wextra -I./include -std=c11 -D_POSIX_C_SOURCE=200809L -O0
+CC 			:= gcc
+CFLAGS 		:=  -g -Wall -Wpedantic -Wextra -I./include -std=c11 -D_POSIX_C_SOURCE=200809L -O0
 
 HDR 		:= ./include
 SRC 		:= ./src
@@ -8,8 +8,8 @@ TESTDIR 	:= ./test
 
 SERVSRC 	:= serv_funcs.c serv.c
 CLIENTSRC 	:= client_funcs.c client.c
-SHAREDSRC  	:= shared.c fdarr.c list_tinfo.c msg.c
-TESTSRC 	:= test_tlist.c main_test.c
+SHAREDSRC  	:= shared.c fdarr.c list_tinfo.c msg.c client_info.c
+TESTSRC 	:= test_tlist.c main_test.c test_tinfo_fdarr.c test_cinfo_ser.c test_checkof_topic_exists.c
 
 SERVOBJ 	:= $(addprefix $(OBJDIR)/, $(patsubst %.c, %.o, $(SERVSRC)))
 CLIENTOBJ 	:= $(addprefix $(OBJDIR)/, $(patsubst %.c, %.o, $(CLIENTSRC)))
@@ -19,6 +19,7 @@ TESTOBJ 	:= $(addprefix $(TESTDIR)/, $(patsubst %.c, %.o, $(TESTSRC)))
 
 SERVBIN 	:= serv
 CLIENTBIN 	:= client
+TESTBIN 	:= test
 
 
 $(OBJDIR)/%.o: $(SRC)/%.c
@@ -36,14 +37,11 @@ s: $(SHAREDOBJ) $(SERVOBJ)
 c: $(SHAREDOBJ) $(CLIENTOBJ)
 	$(CC) $(CFLAGS) $^ -o $(CLIENTBIN)
 
-
-sc: $(SHAREDOBJ) $(CLIENTOBJ) $(SERVOBJ)
-	@echo "SERVER AND CLIENT RULE"
-	$(CC) $(CFLAGS) $(SHAREDOBJ) $(SERVOBJ) -o $(SERVBIN)
-	$(CC) $(CFLAGS) $(SHAREDOBJ) $(CLIENTOBJ) -o $(CLIENTBIN)
-
-
-
 test: $(TESTOBJ) $(word 1, $(SERVOBJ)) $(word 1, $(CLIENTOBJ)) $(SHAREDOBJ)
 	@echo "TEST RULE"
-	$(CC) $(CFLAGS) $^ -o $(TESTDIR)/$@
+	$(CC) $(CFLAGS) $^ -o $(TESTDIR)/$(TESTBIN)
+
+testv: $(TESTOBJ) $(word 1, $(SERVOBJ)) $(word 1, $(CLIENTOBJ)) $(SHAREDOBJ)
+	@echo "TEST RULE"
+	$(CC) $(CFLAGS) $^ -o $(TESTDIR)/$(TESTBIN)
+	valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes $(TESTDIR)/$(TESTBIN)

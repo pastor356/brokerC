@@ -1,5 +1,7 @@
 #include "msg.h"
 
+
+
 int init_msg(msg_t* msg, int del) {
 	if(!msg) {
 		printf("init_msg(): bad params\n");

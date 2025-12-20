@@ -28,8 +28,6 @@ int reserve(fdarr_t* arr, size_t cap) {
 
 
 
-
-
 int init_fdarr(fdarr_t** arr, size_t c) {
 	if(!arr) {
 		printf("%s: bad params\n", __func__);
@@ -82,6 +80,7 @@ int push_backp(fdarr_t* arr, struct pollfd* fd) {
 	return(0);
 }
 
+
 int push_backf(fdarr_t* arr, int fd) {
 	if(!arr && !arr->fdarr) {
 		printf("%s: bad params\n", __func__);
@@ -98,6 +97,56 @@ int push_backf(fdarr_t* arr, int fd) {
 	return(0);
 }
 
+
+int swap_back(fdarr_t* arr, int idx) {
+	if(!arr || idx < 0) {
+		printf("%s: bad params\n", __func__);
+		return(-1);
+	}
+
+	if(idx > arr->sz) {
+		printf("%s: idx out of range\n", __func__);
+		return(-1);
+	}
+
+	struct pollfd tmp = {
+		.fd = arr->fdarr[arr->sz - 1].fd,
+		.events = arr->fdarr[arr->sz - 1].events
+	};
+
+	arr->fdarr[arr->sz - 1] = (struct pollfd) {
+		.fd = arr->fdarr[idx].fd,
+		.events = arr->fdarr[idx].events
+	};
+	
+	arr->fdarr[idx] = (struct pollfd) {
+		.fd = tmp.fd,
+		.events = tmp.events
+	};
+
+
+
+	return(0);
+}
+
+
+int pop_backp(fdarr_t* arr, struct pollfd* poped_obj) {
+	if(!arr) {
+		printf("%s: bad params\n", __func__);
+		return(-1);
+	}
+
+	if(poped_obj) {
+		*poped_obj = (struct pollfd) {
+			.fd = arr->fdarr[arr->sz - 1].fd,
+			.events = arr->fdarr[arr->sz - 1].events
+		};
+	}
+
+	arr->sz--;
+
+	return(0);
+}
 
 
 		

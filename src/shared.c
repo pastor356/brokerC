@@ -2,8 +2,6 @@
 
 volatile sig_atomic_t quitflag = 0;
 
-
-
 int set_sigact(int signo, void(*sig_h)(int), sigset_t* set) {
 	struct sigaction act;
 	sigset_t blockset;
@@ -44,6 +42,7 @@ tinfo_t* create_tinfo(void) {
 }
 
 
+
 int init_tinfo(tinfo_t* topic, const char* topicname) {
 	if(!topic) {
 		printf("%s: bad params\n", __func__);
@@ -70,10 +69,12 @@ int init_tinfo(tinfo_t* topic, const char* topicname) {
 	}
 
 	pthread_mutex_init(&topic->m, NULL);
+	topic->tid = (pthread_t*) malloc(sizeof(pthread_t));
 	strcpy(topic->topic_name, topicname);
 
 	return(0);
 }
+
 
 int set_topicname_tinfo(tinfo_t* topic, const char* topicname) { 
 	if(!topic && !topicname) {
@@ -86,8 +87,6 @@ int set_topicname_tinfo(tinfo_t* topic, const char* topicname) {
 
 	return(0);
 }
-
-
 
 
 int destroy_tinfo(tinfo_t* topic) {
@@ -103,9 +102,7 @@ int destroy_tinfo(tinfo_t* topic) {
 	if(topic->topic_name != NULL)
 		free(topic->topic_name);
 
+	free(topic->tid);
 	free(topic);
 	return(0);
 }
-
-
-

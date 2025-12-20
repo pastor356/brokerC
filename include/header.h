@@ -16,13 +16,13 @@
 
 #include "fdarr.h"
 
-
 #ifndef _POSIX_C_SOURCE
 #define _POSIX_C_SOURCE 200809L
 #endif
 
 #define SERVSOCK "./serv.sock"
 #define VBUFSIZ 64
+#define QLEN 5
 #define DELIM "|"
 
 extern volatile sig_atomic_t quitflag;
@@ -30,17 +30,19 @@ extern volatile sig_atomic_t quitflag;
 int set_sigact(int signo, void (*sig_h)(int), sigset_t* set);
 void sigint(int signo);
 
+int init_serv(const char* path);
+void* thr_func(void* arg);
 
 typedef struct topic_info {
 	fdarr_t* fdarr;
 	char* topic_name;
 	pthread_mutex_t m;
 	fdarr_t* prod_fdarr;
+	pthread_t* tid;
 } tinfo_t;
+
 tinfo_t* create_tinfo(void);
 int init_tinfo(tinfo_t* topic, const char* topicname);
 int destroy_tinfo(tinfo_t* topic);
 int set_topicname_tinfo(tinfo_t* topic, const char* topicname);
-
-
 

@@ -14,7 +14,9 @@ void print_list(tlist_t** root, const char* what) {
 	printf("### TEST NO. %d: %s ###\n", test_no, what);
 
 	tlist_t* tmp = *root;
-	printf("\ttopic: %s\n\t%ld is fdsize\n\t", tmp->topic->topic_name, tmp->topic->fdarr->sz);
+	if(tmp->topic) printf("\ttopic: %s\n\t%ld is fdsize\n\t", tmp->topic->topic_name, tmp->topic->fdarr->sz);
+	else tmp = tmp->next;
+
 	for(size_t i = 0; i < tmp->topic->fdarr->sz; ++i) {
 		printf(" %d |", tmp->topic->fdarr->fdarr[i].fd);
 	}
@@ -154,6 +156,8 @@ void test_1(void) {
 
 void test_fabric_tinfo(void) {
 	tinfo_t* topic = create_tinfo();
+	if(!topic) abort();
+
 	init_tinfo(topic, "newtopic");
 
 	tinfo_t* topi2 = create_tinfo();
@@ -165,9 +169,12 @@ void test_fabric_tinfo(void) {
 	for(size_t i = 0; i < 3; ++i) push_backf(topic->fdarr, 3*i);
 	push_back(&root, topi2);
 		
+	for(size_t i = 0; i < 3; ++i) push_backf(topi2->fdarr, 2*i);
 	print_list(&root, "fabric test");
 
 	destroy_tinfo(topic);
+	destroy_tinfo(topi2);
+
 	free_list(&root);
 
 	return;
