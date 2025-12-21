@@ -39,13 +39,40 @@ void* thr_func(void* arg) {
 
 	int retval = 42;
 	int poll_timeout = 1000;
+	int poll_retval = 0;
+	int i = 0;
+
 	tinfo_t* self_topic = (tinfo_t*) arg; 
 
-	pthread_mutex_lock(&self_topic->m);
-	poll(self_topic->fdarr->prod_fdarr, self_topic->prod_fdarr->sz, poll_timeout);
 
-	for(size_t i = 0; i < self_topic->fdarr->sz; ++i) {
-		if(self_topic->prod_fdarr->fdarr[i].revents & POLLIN) break;
+	while(quitflag != 1) {
+
+		pthread_mutex_lock(&self_topic->m);
+		if((poll_retval = poll(self_topic->fdarr->prod_fdarr, 
+						self_topic->prod_fdarr->sz, poll_timeout)) < 0) {
+			perror("poll() in thr_func");
+			if(errno == EINTR) break;
+
+		} else if(poll_retval > 0) {
+
+			for(i = 0; i < self_topic->fdarr->sz; ++i) {
+				if(self_topic->prod_fdarr->fdarr[i].revents & POLLIN) {
+					break;
+				} else if(self_topic->prod_fdarr->fdarr[i].revents & POLLHUP) {
+					swap_back(self_topic->prod_fdarr, i);
+					pop_backp(self_topic->prod_fdarr, NULL);
+				}
+			}
+
+		} else if(poll_retval == 0) {
+			printf("poll() timeout reached\n");
+		}
+
+		
+
+
+
+
 
 
 
