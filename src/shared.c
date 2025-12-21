@@ -68,7 +68,7 @@ int init_tinfo(tinfo_t* topic, const char* topicname) {
 		return(-1);
 	}
 
-	pthread_mutex_init(&topic->m, NULL);
+	pthread_rwlock_init(&topic->m, NULL);
 	topic->tid = (pthread_t*) malloc(sizeof(pthread_t));
 	strcpy(topic->topic_name, topicname);
 
@@ -97,7 +97,7 @@ int destroy_tinfo(tinfo_t* topic) {
 
 	destroy_fdarr(topic->fdarr);
 	destroy_fdarr(topic->prod_fdarr);
-	pthread_mutex_destroy(&topic->m);
+	pthread_rwlock_destroy(&topic->m);
 
 	if(topic->topic_name != NULL)
 		free(topic->topic_name);

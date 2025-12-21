@@ -36,7 +36,7 @@ void* thr_func(void* arg);
 typedef struct topic_info {
 	fdarr_t* fdarr;
 	char* topic_name;
-	pthread_mutex_t m;
+	pthread_rwlock_t m;
 	fdarr_t* prod_fdarr;
 	pthread_t* tid;
 } tinfo_t;

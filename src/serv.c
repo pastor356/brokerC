@@ -73,9 +73,17 @@ int main(void) {
 			}
 
 			if(newclient_info->role == PROD) {
+
+				pthread_rwlock_wrlock(&currtopic->topic->m);
 				push_backf(currtopic->topic->prod_fdarr, cfd);
+				pthread_rwlock_unlock(&currtopic->topic->m);
+
 			} else if(newclient_info->role == CONS) {
+
+				pthread_rwlock_wrlock(&currtopic->topic->m);
 				push_backf(currtopic->topic->fdarr, cfd);
+				pthread_rwlock_unlock(&currtopic->topic->m);
+
 			} else {
 				printf("unknown role for client. skipping\n");
 			}
