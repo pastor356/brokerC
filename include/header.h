@@ -33,6 +33,10 @@ void sigint(int signo);
 int init_serv(const char* path);
 void* thr_func(void* arg);
 
+int send_n(int fd, char* buf, size_t n, int flags);
+int recv_n(int fd, char* buf, size_t n, int flags);
+
+
 typedef struct topic_info {
 	fdarr_t* fdarr;
 	char* topic_name;

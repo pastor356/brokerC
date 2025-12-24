@@ -6,7 +6,9 @@
 
 
 int main(void) {
-	test_checkifexists();
+
+	test_cpy_arr();
+
 	exit(EXIT_SUCCESS);
 }
 

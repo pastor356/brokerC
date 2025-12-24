@@ -23,6 +23,13 @@ int pop_backp(fdarr_t* arr, struct pollfd* poped_obj);
 int swap_back(fdarr_t* arr, int idx); 
 
 
+// copy _arr() doesn't appends array,
+// fully overrides it
+int copy_arr(fdarr_t* src, fdarr_t* dst);
+
+int find_fd(fdarr_t* arr, unsigned int fd);
+
+
 /* 
 int push_frontp(fdarr_t* arr, struct pollfd* fd);
 int push_frontf(fdarr_t* arr, int fd);

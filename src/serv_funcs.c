@@ -40,60 +40,134 @@ void* thr_func(void* arg) {
 	int retval = 42;
 	int poll_timeout = 1000;
 	int poll_retval = 0;
-	int i = 0;
 	char buf[VBUFSIZ];
 	ssize_t nbytesrcv, nbytessnd;
+	int idx_to_pop = -1;
+	fdarr_t* copy_fdarr = NULL;
+
 
 	tinfo_t* self_topic = (tinfo_t*) arg; 
+	init_fdarr(&copy_fdarr, 10);
 
 
 	while(quitflag != 1) {
 
 		pthread_rwlock_rdlock(&self_topic->m);
 
-		if((poll_retval = poll(self_topic->prod_fdarr->fdarr, 
-						self_topic->prod_fdarr->sz, poll_timeout)) < 0) {
+		if(copy_arr(self_topic->prod_fdarr, copy_fdarr) < 0) {
+			printf("%s: copy_arr() failed\n", __func__);
+		}
+		
+		pthread_rwlock_unlock(&self_topic->m);
+
+		if((poll_retval = poll(copy_fdarr->fdarr, copy_fdarr->sz, poll_timeout)) < 0) {
 			perror("poll() in thr_func");
-			if(errno == EINTR) break;
+			
+		} else if(poll_retval == 0) { // timeout
+			printf("%s: poll() timeout reached\n", __func__);
+			continue;
 
 		} else if(poll_retval > 0) {
 
-			for(i = 0; i < self_topic->fdarr->sz; ++i) {
-				if(self_topic->prod_fdarr->fdarr[i].revents & POLLIN) {
+			for(size_t i = 0; i < copy_fdarr->sz; ++i) {
 
-					//receive msg from producer and send to every consumer
-					if((nbytesrcv = recv(self_topic->prod_fdarr->fdarr[i].fd,
-								   buf, VBUFSIZ, 0)) < 0) {
-						perror("recv() in thr_func failed");
-					}
+				if(copy_fdarr->fdarr[i].revents & (POLLIN | POLLHUP)) {
+					
+					// RECEIVE MSG
+					nbytesrcv = recvn(copy_fdarr->fdarr[i].fd, buf, VBUFSIZ, 0);
+					if(nbytesrcv < 0) {
+						perror("recv() in thr_func()");
+						if(errno == EINTR) break;
 
-					for(size_t i = 0; i < self_topic->fdarr->sz; ++i) {
-						if((nbytessnd = send(self_topic->fdarr->fdarr[i].fd, 
-										buf, nbytesrcv, 0)) < 0) {
-							perror("send() in thr_func failed");
+					} else if(nbytesrcv == 0) { // empty msg => client disconnected
+						printf("client %d sent empty msg\n", 
+								copy_fdarr->fdarr[i].fd);
+
+						// remove client from array
+						pthread_rwlock_wrlock(&self_topic->m);
+
+						if((idx_to_pop = find_fd(self_topic->prod_fdarr, 
+										copy_fdarr->fdarr[i].fd)) < 0) {
+							printf("%s: find_fd() failed (or fd not found)\n", __func__);
 						}
 
+
+						swap_back(self_topic->prod_fdarr, idx_to_pop);
+						pop_backp(self_topic->prod_fdarr, NULL);
+
+						pthread_rwlock_unlock(&self_topic->m);
+
+					} else {
+
+						// SEND RECEIVED MSG
+						pthread_rwlock_rdlock(&self_topic->m);
+
+						if(copy_arr(self_topic->fdarr, copy_fdarr) < 0) {
+							printf("%s: copy_fdarr() failed\n", __func__);
+						}
+
+						pthread_rwlock_unlock(&self_topic->m);
+
+						for(size_t i = 0; i < copy_fdarr->sz; ++i) {
+							nbytessnd = sendn(copy_fdarr->fdarr[i].fd, buf, nbytesrcv, 0);
+							if(nbytessnd < -1) {
+								perror("send() failed in thr_func()");
+							} 
+						}
 					}
-				} else if(self_topic->prod_fdarr->fdarr[i].revents & POLLHUP) {
-					// remove producer from array:
-					pthread_rwlock_unlock(&self_topic->m);
-					pthread_rwlock_wrlock(&self_topic->m);
-
-					swap_back(self_topic->prod_fdarr, i);
-					pop_backp(self_topic->prod_fdarr, NULL);
-					
-					pthread_rwlock_unlock(&self_topic->m);
-					pthread_rwlock_rdlock(&self_topic->m);
 				}
-			}
 
-		} else if(poll_retval == 0) {
-			printf("poll() timeout reached\n");
-		}
+			} // for(size_t i = 0; i < copy_fdarr->sz; ++i) 
+			
+		} // if(poll_retval > 0)
 
 	} // while(quitflag != 1)
 
+	destroy_fdarr(copy_fdarr);
 
 	pthread_exit((void*)retval);
 }
 
+
+
+
+
+ssize_t recvn(int fd, void* ptr, size_t n, int flag) {
+	size_t nleft;
+	ssize_t nread;
+	
+	nleft = n;
+	while(nleft > 0) {
+		if((nread = recv(fd, ptr, nleft, flag)) < 0) {
+			if(nleft == n) return(-1);
+			else break;
+		} else if(nread == 0) {
+			break;
+		}
+		nleft -= nread;
+		ptr += nread;
+	}
+	
+	return(n-nleft);
+}
+
+
+ssize_t sendn(int fd, void* ptr, size_t n, int flag) {
+	size_t nleft;
+	ssize_t nwritten;
+	
+	nleft = n;
+	
+	while(nleft > 0) {
+		if((nwritten = send(fd, ptr, nleft, flag)) < 0) {
+			if(nleft == n) return(-1);
+			else break;
+		} else if(nwritten == 0) {
+			break;
+		}
+		nleft -= nwritten;
+		ptr += nwritten;
+	}
+	
+	return(n - nleft);
+}

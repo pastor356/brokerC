@@ -149,6 +149,61 @@ int pop_backp(fdarr_t* arr, struct pollfd* poped_obj) {
 }
 
 
+int copy_arr(fdarr_t* src, fdarr_t* dst) {
+	if(!src || !dst) {
+		printf("%s: bad params\n", __func__);
+		return(-1);
+	}
+	
+	if(src->sz > dst->cap) {
+		if(reserve(dst, src->sz * 2) < 0) {
+			printf("%s: reserve() failed\n", __func__);
+			return(-1);
+		}
+	}
+
+	for(size_t i = 0; i < src->sz; ++i) {
+		dst->fdarr[i] = src->fdarr[i];
+	}
+
+	dst->sz = src->sz;
+
+
+	return(0);
+}
+
+
+int find_fd(fdarr_t* arr, unsigned int fd) {
+	if(!arr) {
+		printf("%s: bad params\n", __func__);
+		return(-1);
+	}
+	size_t i = 0;
+	for(; i < arr->sz; ++i) {
+		if(fd == arr->fdarr[i].fd) return(i);
+	}
+
+	return(-1);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+	
+
+		
+	
+
+
+
 		
 
 
