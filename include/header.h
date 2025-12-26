@@ -50,3 +50,5 @@ int init_tinfo(tinfo_t* topic, const char* topicname);
 int destroy_tinfo(tinfo_t* topic);
 int set_topicname_tinfo(tinfo_t* topic, const char* topicname);
 
+ssize_t recvn(int fd, void* ptr, size_t n, int flag);
+ssize_t sendn(int fd, void* ptr, size_t n, int flag);

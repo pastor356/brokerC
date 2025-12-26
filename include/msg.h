@@ -16,5 +16,7 @@ typedef struct msg {
 } msg_t;
 
 int init_msg(msg_t* msg, int del);
-int serialize(msg_t* msg, char* serbuf);
-int deserialize(char* serbuf, msg_t* msg);
+int serialize(msg_t* src, char* dst);
+int deserialize(char* src, msg_t* dst);
+
+int deserialize_hdr(char* src, msg_t* msg);

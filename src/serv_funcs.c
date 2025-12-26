@@ -37,7 +37,6 @@ void* thr_func(void* arg) {
 		pthread_exit(NULL);
 	}
 
-	int retval = 42;
 	int poll_timeout = 1000;
 	int poll_retval = 0;
 	char buf[VBUFSIZ];
@@ -125,7 +124,7 @@ void* thr_func(void* arg) {
 
 	destroy_fdarr(copy_fdarr);
 
-	pthread_exit((void*)retval);
+	pthread_exit((void*)NULL);
 }
 
 

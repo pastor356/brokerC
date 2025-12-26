@@ -35,51 +35,51 @@ int init_msg(msg_t* msg, int del) {
 }
 
 
-int deserialize(char* serbuf, msg_t* msg) {
-	if(!msg || !serbuf) {
+int deserialize(char* src, msg_t* dst) {
+	if(!dst || !src) {
 		printf("deserialize(): bad params\n");
 		return(-1);
 	}
 
 	char* saveptr = NULL;
 
-	char* tok = strtok_r(serbuf, DELIM, &saveptr);
-	if(tok) msg->hsize = strtol(tok, NULL, 10);
+	char* tok = strtok_r(src, DELIM, &saveptr);
+	if(tok) dst->hsize = strtol(tok, NULL, 10);
 
 	tok = strtok_r(NULL, DELIM, &saveptr);
-	if(tok) msg->bsize = strtol(tok, NULL, 10);
+	if(tok) dst->bsize = strtol(tok, NULL, 10);
 
 	tok = strtok_r(NULL, DELIM, &saveptr);
-	if(tok) strcpy(msg->header, tok);
+	if(tok) strcpy(dst->header, tok);
 
 	tok = strtok_r(NULL, DELIM, &saveptr);
-	if(tok) strcpy(msg->body, tok);
+	if(tok) strcpy(dst->body, tok);
 
 	tok = strtok_r(NULL, DELIM, &saveptr);
-	if(tok) msg->flags = strtol(tok, NULL, 10);
+	if(tok) dst->flags = strtol(tok, NULL, 10);
 
-	return(msg->bsize + msg->hsize);
+	return(dst->bsize + dst->hsize);
 }
 
 
 
-int serialize(msg_t* msg, char* serbuf) {
-	if(!msg || !serbuf) {
+int serialize(msg_t* src, char* dst) {
+	if(!src || !dst) {
 		printf("serialize(): bad params\n");
 		return(-1);
 	}
 
-	ssize_t sersize = snprintf(serbuf, VBUFSIZ,
+	ssize_t sersize = snprintf(dst, VBUFSIZ,
 				"%d%s%d%s%s%s%s%s%d",
-				msg -> hsize,
+				src -> hsize,
 				DELIM,
-				msg->bsize,
+				src->bsize,
 				DELIM,
-				msg->header,
+				src->header,
 				DELIM,
-				msg->body,
+				src->body,
 				DELIM,
-				msg->flags);
+				src->flags);
 
 	if(sersize >= VBUFSIZ) {
 		printf("serbuf overflow in serialize()."
@@ -91,4 +91,45 @@ int serialize(msg_t* msg, char* serbuf) {
 	}
 
 	return(sersize);
+}
+
+
+int deserialize_hdr(char* src, msg_t* dst) {
+	if(!src || !dst) {
+		printf("%s: bad params\n", __func__);
+		return(-1);
+	}
+
+	char* saveptr = NULL;
+	char* tok = NULL;
+
+	tok = strtok_r(src, DELIM, &saveptr);
+	if(tok) dst->hsize = strtol(tok, NULL, 10);
+	else dst->hsize = 0;
+
+	tok = strtok_r(NULL, DELIM, &saveptr);
+	if(tok) strcpy(dst->header, tok);
+	else memset(dst->header, 0, VBUFSIZ);
+
+	return(0);
+}
+
+int deserialize_body(char* src, msg_t* dst) {
+	if(!src || !dst) {
+		printf("%s: bad params\n", __func__);
+		return(-1);
+	}
+
+	char* saveptr = NULL;
+	char* tok = NULL;
+
+	tok = strtok_r(src, DELIM, &saveptr);
+	if(tok) dst->bsize = strtol(tok, NULL, 10);
+	else dst->hsize = 0;
+
+	tok = strtok_r(NULL, DELIM, &saveptr);
+	if(tok) strcpy(dst->body, tok);
+	else memset(dst->body, 0, VBUFSIZ);
+
+	return(0);
 }
