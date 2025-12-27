@@ -7,6 +7,8 @@
 #include <stdlib.h>
 
 
+#define HDRDELIM "?"
+
 typedef struct msg {
 	uint32_t hsize;
 	uint32_t bsize;

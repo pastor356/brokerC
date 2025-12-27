@@ -94,6 +94,7 @@ int serialize(msg_t* src, char* dst) {
 }
 
 
+
 int deserialize_hdr(char* src, msg_t* dst) {
 	if(!src || !dst) {
 		printf("%s: bad params\n", __func__);
@@ -133,3 +134,72 @@ int deserialize_body(char* src, msg_t* dst) {
 
 	return(0);
 }
+
+
+int serialize_hdr(msg_t* src, char* dst) {
+	if(!src || !dst) {
+		printf("%s: bad params\n", __func__);
+		return(-1);
+	}
+
+	ssize_t bufsize = snprintf(dst, VBUFSIZ, 
+			"%d%s%s%s",
+			src->hsize,
+			DELIM,
+			src->header,
+			DELIM);
+
+	if(bufsize >= VBUFSIZ) {
+		printf("serbuf overflow in serialize()."
+						"no msg serialzed\n");
+		return(-2);
+	} else if(bufsize < 0) {
+		printf("formating error in serialize()\n");
+		return(-3);
+	}
+
+	return(bufsize);
+}
+
+
+
+
+int serialize_body(msg_t* src, char* dst) {
+	if(!src || !dst) {
+		printf("%s: bad params\n", __func__);
+		return(-1);
+	}
+
+	ssize_t bufsize = snprintf(dst, VBUFSIZ, 
+			"%d%s%s",
+			src->bsize,
+			DELIM,
+			src->body);
+
+	if(bufsize >= VBUFSIZ) {
+		printf("serbuf overflow in serialize()."
+						"no msg serialzed\n");
+		return(-2);
+	} else if(bufsize < 0) {
+		printf("formating error in serialize()\n");
+		return(-3);
+	}
+
+	return(bufsize);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

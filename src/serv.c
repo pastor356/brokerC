@@ -120,12 +120,19 @@ int main(void) {
 
 
 
+	if(root->next != NULL) {
+		currtopic = root->next;
 
-	currtopic = root;
-	while(currtopic->next != NULL) {
 		pthread_join(*currtopic->topic->tid, NULL);
 		destroy_tinfo(currtopic->topic);
+
+		while(currtopic->next != NULL) {
+			currtopic = currtopic->next;
+			pthread_join(*currtopic->topic->tid, NULL);
+			destroy_tinfo(currtopic->topic);
+		}
 	}
+
 
 	init_msg(&newclient_msg, 1);
 

@@ -43,33 +43,17 @@ int get_msg(char* buf, size_t sz) {
 	}
 
 	memset(buf, 0, sz);
+	int len;
 
-	if(fgets(buf, sz, stdin) == NULL) {
-		perror("fgets() failed\n");
+	if((len = read(STDIN_FILENO, buf, sz)) < 0) {
+		perror("read(STDIN_FILENO) failed");
 	}
 
-	int len = strlen(buf);
-
-	if(buf[len - 1] = '\n') {
+	if(buf[len - 1] == '\n') {
 		buf[len - 1] = '\0';
 	}
 
 	return(len);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 

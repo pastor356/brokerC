@@ -30,11 +30,10 @@ extern volatile sig_atomic_t quitflag;
 int set_sigact(int signo, void (*sig_h)(int), sigset_t* set);
 void sigint(int signo);
 
+int init_client(const char* path, const char* servpath, struct sockaddr_un* sun, ssize_t* slen);
 int init_serv(const char* path);
 void* thr_func(void* arg);
 
-int send_n(int fd, char* buf, size_t n, int flags);
-int recv_n(int fd, char* buf, size_t n, int flags);
 
 
 typedef struct topic_info {
@@ -52,3 +51,4 @@ int set_topicname_tinfo(tinfo_t* topic, const char* topicname);
 
 ssize_t recvn(int fd, void* ptr, size_t n, int flag);
 ssize_t sendn(int fd, void* ptr, size_t n, int flag);
+int get_msg(char* buf, size_t sz);

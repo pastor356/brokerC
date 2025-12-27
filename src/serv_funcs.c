@@ -61,6 +61,7 @@ void* thr_func(void* arg) {
 
 		if((poll_retval = poll(copy_fdarr->fdarr, copy_fdarr->sz, poll_timeout)) < 0) {
 			perror("poll() in thr_func");
+			if(errno == EINTR) break;
 			
 		} else if(poll_retval == 0) { // timeout
 			printf("%s: poll() timeout reached\n", __func__);

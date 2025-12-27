@@ -55,6 +55,7 @@ int serialize_cinfo(cinfo_t* src, char* dst) {
 		return(-1);
 	}
 
+	memset(dst, 0, VBUFSIZ);
 	ssize_t sersize = snprintf(dst, VBUFSIZ,
 		"%d%s%s",
 		src->role,

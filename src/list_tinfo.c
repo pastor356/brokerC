@@ -237,7 +237,9 @@ int checkif_topic_exists(tlist_t* root, const char* topic) {
 		++c;
 	}
 
-	if(strcmp(tmp->topic->topic_name, topic) == 0) return(c);
+	if(tmp->topic) {
+		if(strcmp(tmp->topic->topic_name, topic) == 0) return(c);
+	}
 
 	return(-1);
 }

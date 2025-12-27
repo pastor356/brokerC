@@ -6,11 +6,12 @@
 
 
 int main(int argc, char** argv) {
-	if(argc < 4) {
-		printf("usage: client <client.sock> <topic_name> <role>\n"
-				"where\n\t(char*) client.sock -- path to client's socket,"
-				"\t(char*) topic_name is name of the topic you want to subscribe to"
-				"\t(int) role is role of client. 1 for PROD and 0 for CONS\n");
+	if(argc < 5) {
+		printf("usage: client <client.sock> <topic_name> <role> <client_name>\n"
+				"where\n\t(char*) client.sock -- path to client's socket,\n"
+				"\t(char*) topic_name is name of the topic you want to subscribe to\n"
+				"\t(int) role is role of client. 1 for PROD and 0 for CONS\n"
+				"\t(char*) client_name is name of client\n");
 
 		exit(EXIT_FAILURE);
 	}
@@ -22,41 +23,57 @@ int main(int argc, char** argv) {
 	cinfo_t* client = NULL;
 	char introduce_buf[VBUFSIZ];
 	msg_t msg;
+	sigset_t set;
+	sigemptyset(&set);
+
+	if(set_sigact(SIGINT, sigint, &set) < 0) {
+		printf("%s:%s::set_sigact() failed\n", __FILE__, __func__);
+	}
 
 	if(init_msg(&msg, 0) < 0) {
-		printf("%s:%s:: init_msg() failed\n" __FILE__, __func__);
+		printf("%s:%s:: init_msg() failed\n", __FILE__, __func__);
 		exit(EXIT_FAILURE);
 	}
 
-	msg.header = argv[2];
-	msg.hsize = strlen(argv[2]);
-
 
 	if((fd = init_client(argv[1], SERVSOCK, &sun, &slen)) < 0) {
-		printf("%s:%s:: init_client() failed\n" __FILE__, __func__);
+		printf("%s:%s:: init_client() failed\n", __FILE__, __func__);
 		exit(EXIT_FAILURE);
 	}
 
 	client = create_cinfo();
 	if(init_cinfo(client, argv[2], role) < 0) {
-		printf("%s:%s:: init_cinfo() failed\n" __FILE__, __func__);
+		printf("%s:%s:: init_cinfo() failed\n", __FILE__, __func__);
 		exit(EXIT_FAILURE);
 	}
 
 	sersize = serialize_cinfo(client, introduce_buf);
 
-	if(connect(fd, &sun, slen) < 0) {
+	if(connect(fd, (struct sockaddr*)&sun, slen) < 0) {
 		perror("connect() failed");
-		exit(EXIT_FAILURE);
+		//exit(EXIT_FAILURE);
 	}
 
 	if(send(fd, introduce_buf, sersize, 0) < 0) {
-		perror("send() failed\n");
+		perror("send() failed");
 	}
+
+
+	// creating a header 
+	char hdrbuf[VBUFSIZ];
+	msg.hsize = snprintf(hdrbuf, VBUFSIZ, "%s%s%s", 
+							argv[2], HDRDELIM, argv[4]);
+	if(msg.hsize <= 0) {
+		printf("%s:%s::snprintf() failed\n", __FILE__, __func__);
+		exit(EXIT_FAILURE);
+	}
+
+	strcpy(msg.header, hdrbuf);
 
 	char buf[VBUFSIZ];
 	int buflen = 0;
 	char serbuf[VBUFSIZ];
+	size_t nbytessnd;
 	
 	while(quitflag != 1) {
 
@@ -64,16 +81,17 @@ int main(int argc, char** argv) {
 			
 			if((buflen = get_msg(buf, VBUFSIZ)) < 0) {
 				printf("%s:%s::get_msg() failed\n", __FILE__, __func__);
+				if(EINTR == errno) break;
 			}
 
-			msg.body = buf;
+			strcpy(msg.body, buf);
 			msg.bsize = buflen;
 
 			if(serialize(&msg, serbuf) < 0) {
 				printf("%s:%s::serialize() failed\n", __FILE__, __func__);
 			}
 
-			if((nbytessnd = send(fd, serbuf, VBUFSIZ)) < 0) {
+			if((nbytessnd = send(fd, serbuf, VBUFSIZ, 0)) < 0) {
 				perror("send() failed");
 			}
 
@@ -82,3 +100,20 @@ int main(int argc, char** argv) {
 
 
 		}
+
+
+	} // while(quitflag != 1)
+	
+	if(init_msg(&msg, 1) < 0) {
+		printf("%s:%s::init_msg(&msg, 1) failed\n", __FILE__, __func__);
+	}
+
+	destroy_cinfo(client);
+
+	exit(EXIT_SUCCESS);
+}
+
+
+		
+
+
