@@ -37,7 +37,7 @@ void* thr_func(void* arg) {
 		pthread_exit(NULL);
 	}
 
-	int poll_timeout = 1000;
+	int poll_timeout = 5000;
 	int poll_retval = 0;
 	char buf[VBUFSIZ];
 	ssize_t nbytesrcv, nbytessnd;

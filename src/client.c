@@ -47,11 +47,13 @@ int main(int argc, char** argv) {
 		exit(EXIT_FAILURE);
 	}
 
-	sersize = serialize_cinfo(client, introduce_buf);
+	sersize = serialize_cinfo(client, VBUFSIZ, introduce_buf);
 
 	if(connect(fd, (struct sockaddr*)&sun, slen) < 0) {
 		perror("connect() failed");
-		//exit(EXIT_FAILURE);
+		destroy_cinfo(client);
+		init_msg(&msg, 1);
+		exit(EXIT_FAILURE);
 	}
 
 	if(send(fd, introduce_buf, sersize, 0) < 0) {
@@ -73,7 +75,7 @@ int main(int argc, char** argv) {
 	char buf[VBUFSIZ];
 	int buflen = 0;
 	char serbuf[VBUFSIZ];
-	size_t nbytessnd;
+	size_t nbytessnd, nbytesrcv;
 	
 	while(quitflag != 1) {
 
@@ -87,8 +89,9 @@ int main(int argc, char** argv) {
 			strcpy(msg.body, buf);
 			msg.bsize = buflen;
 
-			if(serialize(&msg, serbuf) < 0) {
+			if(serialize(&msg, serbuf, VBUFSIZ) < 0) {
 				printf("%s:%s::serialize() failed\n", __FILE__, __func__);
+				continue;
 			}
 
 			if((nbytessnd = send(fd, serbuf, VBUFSIZ, 0)) < 0) {
@@ -97,8 +100,22 @@ int main(int argc, char** argv) {
 
 		} else if(role == CONS) {
 
+			if((nbytesrcv = recv(fd, serbuf, VBUFSIZ, 0)) < 0) {
+				perror("recv() in client.c failed");
+				if(EINTR == errno) break;
+			} else if(nbytesrcv == 0) {
+				printf("recv() == 0: connection closed\n");
+				break;
+			}
 
+			if(deserialize(serbuf, &msg) < 0) {
+				printf("%s:%s::deserialize() failed\n", __FILE__, __func__);
+				continue;
+			}
 
+			print_msgt(&msg);
+
+			memset(serbuf, 0, VBUFSIZ);
 		}
 
 

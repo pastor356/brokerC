@@ -45,7 +45,7 @@ int get_msg(char* buf, size_t sz) {
 	memset(buf, 0, sz);
 	int len;
 
-	if((len = read(STDIN_FILENO, buf, sz)) < 0) {
+	if((len = read(STDIN_FILENO, buf, sz-1)) < 0) {
 		perror("read(STDIN_FILENO) failed");
 	}
 

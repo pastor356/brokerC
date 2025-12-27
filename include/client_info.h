@@ -18,7 +18,7 @@ typedef struct client_info {
 cinfo_t* create_cinfo(void);
 int init_cinfo(cinfo_t* client, char* topic_name, int role);
 
-int serialize_cinfo(cinfo_t* src, char* dst);
+int serialize_cinfo(cinfo_t* src, size_t srcsize, char* dst);
 int deserialize_cinfo(cinfo_t* dst, char* src);
 
 int destroy_cinfo(cinfo_t* client);

@@ -42,34 +42,50 @@ int deserialize(char* src, msg_t* dst) {
 	}
 
 	char* saveptr = NULL;
+	int i = 0;
 
 	char* tok = strtok_r(src, DELIM, &saveptr);
-	if(tok) dst->hsize = strtol(tok, NULL, 10);
+	if(tok) {
+		dst->hsize = strtol(tok, NULL, 10);
+		++i;
+	}
 
 	tok = strtok_r(NULL, DELIM, &saveptr);
-	if(tok) dst->bsize = strtol(tok, NULL, 10);
+	if(tok) {
+		dst->bsize = strtol(tok, NULL, 10);
+		++i;
+	}
 
 	tok = strtok_r(NULL, DELIM, &saveptr);
-	if(tok) strcpy(dst->header, tok);
+	if(tok) {
+		strcpy(dst->header, tok);
+		++i;
+	}
 
 	tok = strtok_r(NULL, DELIM, &saveptr);
-	if(tok) strcpy(dst->body, tok);
+	if(tok) {
+		strcpy(dst->body, tok);
+		++i;
+	}
 
 	tok = strtok_r(NULL, DELIM, &saveptr);
-	if(tok) dst->flags = strtol(tok, NULL, 10);
+	if(tok) {
+		dst->flags = strtol(tok, NULL, 10);
+		++i;
+	}
 
-	return(dst->bsize + dst->hsize);
+	return(i);
 }
 
 
 
-int serialize(msg_t* src, char* dst) {
+int serialize(msg_t* src, char* dst, size_t dstsize) {
 	if(!src || !dst) {
 		printf("serialize(): bad params\n");
 		return(-1);
 	}
 
-	ssize_t sersize = snprintf(dst, VBUFSIZ,
+	ssize_t sersize = snprintf(dst, dstsize,
 				"%d%s%d%s%s%s%s%s%d",
 				src -> hsize,
 				DELIM,
@@ -136,13 +152,13 @@ int deserialize_body(char* src, msg_t* dst) {
 }
 
 
-int serialize_hdr(msg_t* src, char* dst) {
+int serialize_hdr(msg_t* src, char* dst, size_t dstsize) {
 	if(!src || !dst) {
 		printf("%s: bad params\n", __func__);
 		return(-1);
 	}
 
-	ssize_t bufsize = snprintf(dst, VBUFSIZ, 
+	ssize_t bufsize = snprintf(dst, dstsize, 
 			"%d%s%s%s",
 			src->hsize,
 			DELIM,
@@ -164,13 +180,13 @@ int serialize_hdr(msg_t* src, char* dst) {
 
 
 
-int serialize_body(msg_t* src, char* dst) {
+int serialize_body(msg_t* src, char* dst, size_t dstsize) {
 	if(!src || !dst) {
 		printf("%s: bad params\n", __func__);
 		return(-1);
 	}
 
-	ssize_t bufsize = snprintf(dst, VBUFSIZ, 
+	ssize_t bufsize = snprintf(dst, dstsize, 
 			"%d%s%s",
 			src->bsize,
 			DELIM,
@@ -189,6 +205,20 @@ int serialize_body(msg_t* src, char* dst) {
 }
 
 
+
+int print_msgt(msg_t* msg) {
+	if(!msg) {
+		printf("print_msgt(): bad params\n");
+		return(-1);
+	}
+
+	printf("[%s] is header with len [%u]\n",
+					msg->header, msg->hsize);
+	printf("[%s] is body with len [%u]\n\n",
+					msg->body, msg->bsize);
+
+	return(0);
+}
 
 
 

@@ -49,14 +49,14 @@ int destroy_cinfo(cinfo_t* client) {
 }
 
 
-int serialize_cinfo(cinfo_t* src, char* dst) {
+int serialize_cinfo(cinfo_t* src, size_t srcsize, char* dst) {
 	if(!src || !dst) {
 		printf("%s: bad params\n", __func__);
 		return(-1);
 	}
 
 	memset(dst, 0, VBUFSIZ);
-	ssize_t sersize = snprintf(dst, VBUFSIZ,
+	ssize_t sersize = snprintf(dst, srcsize,
 		"%d%s%s",
 		src->role,
 		DELIM_CINFO,
