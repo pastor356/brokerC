@@ -179,7 +179,6 @@ int serialize_hdr(msg_t* src, char* dst, size_t dstsize) {
 
 
 
-
 int serialize_body(msg_t* src, char* dst, size_t dstsize) {
 	if(!src || !dst) {
 		printf("%s: bad params\n", __func__);
@@ -212,24 +211,27 @@ int print_msgt(msg_t* msg) {
 		return(-1);
 	}
 
-	printf("[%s] is header with len [%u]\n",
-					msg->header, msg->hsize);
+	char topic[VBUFSIZ];
+	char name[VBUFSIZ];
+	memset(topic, 0, VBUFSIZ);
+	memset(name, 0, VBUFSIZ);
+
+	char* tok = NULL;
+	char* saveptr = NULL;
+
+	tok = strtok_r(msg->header, HDRDELIM, &saveptr);
+	if(tok) strncpy(topic, tok, VBUFSIZ);
+
+	tok = strtok_r(NULL, HDRDELIM, &saveptr);
+	if(tok) strncpy(name, tok, VBUFSIZ);
+
+	printf("client [%s] have a msg on topic [%s]\n",
+					name, topic);
+
+	//printf("[%s] is header with len [%u]\n",
+	//				msg->header, msg->hsize);
 	printf("[%s] is body with len [%u]\n\n",
 					msg->body, msg->bsize);
 
 	return(0);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-

@@ -119,15 +119,18 @@ int main(void) {
 
 
 
+	printf("quitflag == 1\ncleaning stuff\n");
 
 	if(root->next != NULL) {
 		currtopic = root->next;
 
+		printf("first topic cleaning\n");
 		pthread_join(*currtopic->topic->tid, NULL);
 		destroy_tinfo(currtopic->topic);
 
 		while(currtopic->next != NULL) {
 			currtopic = currtopic->next;
+			pthread_kill(*currtopic->topic->tid, SIGINT); // refactor to pthread_cancel
 			pthread_join(*currtopic->topic->tid, NULL);
 			destroy_tinfo(currtopic->topic);
 		}

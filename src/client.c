@@ -26,6 +26,8 @@ int main(int argc, char** argv) {
 	sigset_t set;
 	sigemptyset(&set);
 
+	memset(introduce_buf, 0, VBUFSIZ);
+
 	if(set_sigact(SIGINT, sigint, &set) < 0) {
 		printf("%s:%s::set_sigact() failed\n", __FILE__, __func__);
 	}
@@ -34,7 +36,6 @@ int main(int argc, char** argv) {
 		printf("%s:%s:: init_msg() failed\n", __FILE__, __func__);
 		exit(EXIT_FAILURE);
 	}
-
 
 	if((fd = init_client(argv[1], SERVSOCK, &sun, &slen)) < 0) {
 		printf("%s:%s:: init_client() failed\n", __FILE__, __func__);
@@ -77,6 +78,8 @@ int main(int argc, char** argv) {
 	char serbuf[VBUFSIZ];
 	size_t nbytessnd, nbytesrcv;
 	
+	memset(buf, 0, VBUFSIZ);
+	memset(serbuf, 0, VBUFSIZ);
 	while(quitflag != 1) {
 
 		if(role == PROD) {

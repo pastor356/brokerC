@@ -27,13 +27,14 @@ int init_client(const char* path, const char* servpath, struct sockaddr_un* sun,
 	}
 
 	memset(sun, 0, sizeof(struct sockaddr_un));
-	sun -> sun_family = AF_UNIX;
+	sun->sun_family = AF_UNIX;
 	//unlink(servpath);
-	strcpy(sun -> sun_path, servpath);
+	strcpy(sun->sun_path, servpath);
 	*slen = offsetof(struct sockaddr_un, sun_path) + strlen(servpath) + 1;
 
 	return(fd);
 }
+
 
 
 int get_msg(char* buf, size_t sz) {

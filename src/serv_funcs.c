@@ -1,6 +1,7 @@
 #include "header.h"
 
 
+
 int init_serv(const char* path) {
 	int fd, slen, err;
 	struct sockaddr_un un;
@@ -31,13 +32,14 @@ int init_serv(const char* path) {
 }
  
 
+
 void* thr_func(void* arg) {
 	if(!arg) {
 		printf("%s: bad params\n", __func__);
 		pthread_exit(NULL);
 	}
 
-	int poll_timeout = 5000;
+	int poll_timeout = 2000;
 	int poll_retval = 0;
 	char buf[VBUFSIZ];
 	ssize_t nbytesrcv, nbytessnd;
@@ -60,7 +62,7 @@ void* thr_func(void* arg) {
 		pthread_rwlock_unlock(&self_topic->m);
 
 		if((poll_retval = poll(copy_fdarr->fdarr, copy_fdarr->sz, poll_timeout)) < 0) {
-			perror("poll() in thr_func");
+			perror("poll() in thr_func:");
 			if(errno == EINTR) break;
 			
 		} else if(poll_retval == 0) { // timeout
@@ -80,7 +82,7 @@ void* thr_func(void* arg) {
 						if(errno == EINTR) break;
 
 					} else if(nbytesrcv == 0) { // empty msg => client disconnected
-						printf("client %d sent empty msg\n", 
+						printf("client %d sent empty msg\n",
 								copy_fdarr->fdarr[i].fd);
 
 						// remove client from array
@@ -98,6 +100,7 @@ void* thr_func(void* arg) {
 						pthread_rwlock_unlock(&self_topic->m);
 
 					} else {
+						printf("\ngot a msg [%s]\n\n", buf); // DELETE THIS
 
 						// SEND RECEIVED MSG
 						pthread_rwlock_rdlock(&self_topic->m);
@@ -112,7 +115,7 @@ void* thr_func(void* arg) {
 							nbytessnd = sendn(copy_fdarr->fdarr[i].fd, buf, nbytesrcv, 0);
 							if(nbytessnd < -1) {
 								perror("send() failed in thr_func()");
-							} 
+							}
 						}
 					}
 				}
@@ -171,3 +174,4 @@ ssize_t sendn(int fd, void* ptr, size_t n, int flag) {
 	
 	return(n - nleft);
 }
+
