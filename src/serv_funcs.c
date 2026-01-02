@@ -39,7 +39,7 @@ void* thr_func(void* arg) {
 		pthread_exit(NULL);
 	}
 
-	int poll_timeout = 2000;
+	int poll_timeout = -1;
 	int poll_retval = 0;
 	char buf[VBUFSIZ];
 	ssize_t nbytesrcv, nbytessnd;
@@ -70,6 +70,12 @@ void* thr_func(void* arg) {
 			continue;
 
 		} else if(poll_retval > 0) {
+
+			if(copy_fdarr->fdarr[0].revents & (POLLIN | POLLHUP)) {
+				read(copy_fdarr->fdarr[0].fd, buf, 2);
+				break;
+			}
+
 
 			for(size_t i = 0; i < copy_fdarr->sz; ++i) {
 
@@ -102,6 +108,7 @@ void* thr_func(void* arg) {
 					} else {
 						printf("\ngot a msg [%s]\n\n", buf); // DELETE THIS
 
+
 						// SEND RECEIVED MSG
 						pthread_rwlock_rdlock(&self_topic->m);
 
@@ -117,6 +124,8 @@ void* thr_func(void* arg) {
 								perror("send() failed in thr_func()");
 							}
 						}
+
+						memset(buf, 0, VBUFSIZ);
 					}
 				}
 
@@ -125,6 +134,8 @@ void* thr_func(void* arg) {
 		} // if(poll_retval > 0)
 
 	} // while(quitflag != 1)
+	
+	printf("thread is closing\n");
 
 	destroy_fdarr(copy_fdarr);
 

@@ -92,6 +92,9 @@ int main(void) {
 			newtopic = create_tinfo();
 			init_tinfo(newtopic, newclient_info->topic_name);
 
+			if(pipe(newtopic->notif) < 0) perror("pipe()");
+			push_backf(newtopic->prod_fdarr, newtopic->notif[0]);
+
 			if(newclient_info->role == PROD) {
 				push_backf(newtopic->prod_fdarr, cfd);
 			} else if(newclient_info->role == CONS){
@@ -121,16 +124,27 @@ int main(void) {
 
 	printf("quitflag == 1\ncleaning stuff\n");
 
+	char* notify_thread = "C";
+
 	if(root->next != NULL) {
 		currtopic = root->next;
 
-		printf("first topic cleaning\n");
+		if(write(currtopic->topic->notif[1], notify_thread, 1) < 0) {
+			perror("write() while sending cancel byte");
+		}
+
 		pthread_join(*currtopic->topic->tid, NULL);
+
 		destroy_tinfo(currtopic->topic);
+		printf("first topic cleaned\n");
 
 		while(currtopic->next != NULL) {
 			currtopic = currtopic->next;
-			pthread_kill(*currtopic->topic->tid, SIGINT); // refactor to pthread_cancel
+
+			if(write(currtopic->topic->notif[1], notify_thread, 1) < 0) {
+				perror("write() while sending cancel byte");
+			}
+
 			pthread_join(*currtopic->topic->tid, NULL);
 			destroy_tinfo(currtopic->topic);
 		}

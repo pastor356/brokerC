@@ -42,6 +42,7 @@ typedef struct topic_info {
 	pthread_rwlock_t m;
 	fdarr_t* prod_fdarr;
 	pthread_t* tid;
+	int notif[2];
 } tinfo_t;
 
 tinfo_t* create_tinfo(void);
