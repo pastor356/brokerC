@@ -27,7 +27,14 @@ int swap_back(fdarr_t* arr, int idx);
 // fully overrides it
 int copy_arr(fdarr_t* src, fdarr_t* dst);
 
+/* find idx of fd inside of arr.
+   if fd is not found returns val < 0
+   otherwise returns >= 0				*/
 int find_fd(fdarr_t* arr, unsigned int fd);
+
+// returns idx of client with revents := (POLLIN || POLLHUP)
+int poll_fdarr(fdarr_t* arr, int poll_timeout);
+
 
 
 /* 

@@ -187,6 +187,29 @@ int find_fd(fdarr_t* arr, unsigned int fd) {
 }
 
 
+int poll_fdarr(fdarr_t* arr, int poll_timeout) {
+	if(!arr || !arr->fdarr) {
+		printf("%s: bad params\n", __func__);
+		return(-1);
+	}
+
+	int poll_retval = -1;
+	size_t i = 0;
+
+	if((poll_retval = poll(arr->fdarr, arr->sz, poll_timeout)) < 0) {
+		perror("poll() in poll_fdarr()");
+		return(-1);
+	} else if(poll_retval > 0) {
+
+		// find descriptor with revents := (POLLIN || POLLHUP)
+		for(; i < arr->sz; ++i) {
+			if(arr->fdarr[i].revents & (POLLIN | POLLHUP)) return(i);
+		}
+
+	}
+
+	return(-1);
+}
 
 
 
