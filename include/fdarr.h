@@ -33,6 +33,8 @@ int copy_arr(fdarr_t* src, fdarr_t* dst);
 int find_fd(fdarr_t* arr, unsigned int fd);
 
 // returns idx of client with revents := (POLLIN || POLLHUP)
+// if poll() returned because of timeout 
+// poll_fdarr() returns -1
 int poll_fdarr(fdarr_t* arr, int poll_timeout);
 
 

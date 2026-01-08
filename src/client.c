@@ -51,7 +51,7 @@ int main(int argc, char** argv) {
 	sersize = serialize_cinfo(client, VBUFSIZ, introduce_buf);
 
 	if(connect(fd, (struct sockaddr*)&sun, slen) < 0) {
-		perror("connect() failed");
+		perror("mqtt client: connect() failed");
 		destroy_cinfo(client);
 		init_msg(&msg, 1);
 		exit(EXIT_FAILURE);
@@ -96,6 +96,7 @@ int main(int argc, char** argv) {
 				printf("%s:%s::serialize() failed\n", __FILE__, __func__);
 				continue;
 			}
+
 
 			if((nbytessnd = send(fd, serbuf, VBUFSIZ, 0)) < 0) {
 				perror("send() failed");

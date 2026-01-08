@@ -36,6 +36,10 @@ int main(void) {
 		printf("%s: set_sigact() failed\n", __func__);
 	}
 
+	if(set_sigact(SIGPIPE, SIG_IGN, &set) < 0) {
+		printf("%s: set_sigact() failed\n", __func__);
+	}
+
 	pthread_attr_init(&attr);
 	pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_JOINABLE);
 
