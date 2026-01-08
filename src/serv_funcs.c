@@ -86,9 +86,11 @@ void* thr_func(void* arg) {
 
 					} else if(idx_to_pop >= 0) {
 
-						swap_back(self_topic->prod_fdarr, idx_to_pop);
-						pop_backp(self_topic->prod_fdarr, NULL);
+						if(delete_client(self_topic->prod_fdarr, idx_to_pop) < 0) {
+							printf("%s: delete_client() failed\n", __func__);
+						}
 
+						
 					}
 
 					pthread_rwlock_unlock(&self_topic->m);
@@ -130,8 +132,9 @@ void* thr_func(void* arg) {
 
 								} else if(idx_to_pop >= 0) {
 
-									swap_back(self_topic->fdarr, idx_to_pop);
-									pop_backp(self_topic->fdarr, NULL);
+									if(delete_client(self_topic->fdarr, idx_to_pop) < 0) {
+										printf("%s: delete_client() failed\n", __func__);
+									}	
 
 								}
 								
@@ -200,6 +203,31 @@ ssize_t sendn(int fd, void* ptr, size_t n, int flag) {
 	
 	return(n - nleft);
 }
+
+
+int delete_client(fdarr_t* arr, ssize_t idx) {
+	if(!arr || idx < 0) {
+		printf("%s: bad params\n", __func__);
+		return(-1);
+	}
+
+	if(swap_back(arr, idx) < 0) {
+		printf("%s: swap_back() failed\n", __func__);
+		return(-1);
+	}
+
+	if(pop_backp(arr, NULL) < 0) {
+		printf("%s: pop_back() failed\n", __func__);
+		return(-1);
+	}
+
+	return(0);
+}
+
+		
+
+
+
 
 
 

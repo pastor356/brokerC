@@ -38,6 +38,11 @@ int find_fd(fdarr_t* arr, unsigned int fd);
 int poll_fdarr(fdarr_t* arr, int poll_timeout);
 
 
+// removes client[idx] from the list
+// returns 0 in success
+// < 0 in failure
+int delete_client(fdarr_t* arr, ssize_t idx);
+
 
 /* 
 int push_frontp(fdarr_t* arr, struct pollfd* fd);
