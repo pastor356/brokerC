@@ -7,12 +7,7 @@
 
 int main(int argc, char** argv) {
 	if(argc < 5) {
-		printf("usage: client <client.sock> <topic_name> <role> <client_name>\n"
-				"where\n\t(char*) client.sock -- path to client's socket,\n"
-				"\t(char*) topic_name is name of the topic you want to subscribe to\n"
-				"\t(int) role is role of client. 1 for PROD and 0 for CONS\n"
-				"\t(char*) client_name is name of client\n");
-
+		print_help();
 		exit(EXIT_FAILURE);
 	}
 	
@@ -60,7 +55,6 @@ int main(int argc, char** argv) {
 	if(send(fd, introduce_buf, sersize, 0) < 0) {
 		perror("send() failed");
 	}
-
 
 	// creating a header 
 	char hdrbuf[VBUFSIZ];
@@ -133,8 +127,3 @@ int main(int argc, char** argv) {
 
 	exit(EXIT_SUCCESS);
 }
-
-
-		
-
-

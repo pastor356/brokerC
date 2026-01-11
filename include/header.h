@@ -33,6 +33,7 @@ void sigint(int signo);
 int init_client(const char* path, const char* servpath, struct sockaddr_un* sun, ssize_t* slen);
 int init_serv(const char* path);
 void* thr_func(void* arg);
+void print_help(void);
 
 
 
@@ -53,3 +54,4 @@ int set_topicname_tinfo(tinfo_t* topic, const char* topicname);
 ssize_t recvn(int fd, void* ptr, size_t n, int flag);
 ssize_t sendn(int fd, void* ptr, size_t n, int flag);
 int get_msg(char* buf, size_t sz);
+

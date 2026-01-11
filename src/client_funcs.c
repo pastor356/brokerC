@@ -58,3 +58,12 @@ int get_msg(char* buf, size_t sz) {
 }
 
 
+void print_help(void) {
+	printf("usage: client <client.sock> <topic_name> <role> <client_name>\n"
+			"where\n\t(char*) client.sock -- path to client's socket,\n"
+			"\t(char*) topic_name is name of the topic you want to subscribe to\n"
+			"\t(int) role is role of client. 1 for PROD and 0 for CONS\n"
+			"\t(char*) client_name is name of client\n");
+	return;
+}
+

@@ -39,8 +39,8 @@ int poll_fdarr(fdarr_t* arr, int poll_timeout);
 
 
 // removes client[idx] from the list
-// returns 0 in success
-// < 0 in failure
+// returns 0 in case of success
+// < 0 in case of failure
 int delete_client(fdarr_t* arr, ssize_t idx);
 
 

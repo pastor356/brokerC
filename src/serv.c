@@ -72,6 +72,7 @@ int main(void) {
 		
 		// check if topic exists
 		if((topic_idx = checkif_topic_exists(root, newclient_info->topic_name)) > 0) {
+
 			for(size_t i = 0; i < topic_idx; ++i) {
 				currtopic = currtopic->next;
 			}
@@ -128,7 +129,7 @@ int main(void) {
 
 	printf("quitflag == 1\ncleaning stuff\n");
 
-	char* notify_thread = "C";
+	const char* notify_thread = "C";
 
 	if(root->next != NULL) {
 		currtopic = root->next;

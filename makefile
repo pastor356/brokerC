@@ -1,4 +1,4 @@
-CC 			:= clang
+CC 			:= gcc
 CFLAGS 		:= -g -Wall -Wpedantic -Wextra -pipe -I./include -std=c11 -D_POSIX_C_SOURCE=200809L -O0
 
 HDR 		:= ./include
