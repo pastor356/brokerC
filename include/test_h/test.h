@@ -1,6 +1,7 @@
 #include "header.h"
 #include "msg.h"
 #include "list_tinfo.h"
+#include "client_info.h"
 
 int print_fd(tinfo_t* topic);
 int print_fdarr(fdarr_t* arr);
@@ -15,3 +16,5 @@ void test_checkifexists(void);
 void test_cpy_arr(void);
 
 
+void test_serv_loadtest(void);
+void* cons_func(void* arg);

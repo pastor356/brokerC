@@ -7,7 +7,7 @@
 
 int main(void) {
 
-	test_cpy_arr();
+	test_serv_loadtest();
 
 	exit(EXIT_SUCCESS);
 }

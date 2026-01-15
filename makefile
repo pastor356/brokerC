@@ -9,7 +9,7 @@ TESTDIR 	:= ./test
 SERVSRC 	:= serv_funcs.c serv.c
 CLIENTSRC 	:= client_funcs.c client.c
 SHAREDSRC  	:= shared.c fdarr.c list_tinfo.c msg.c client_info.c
-TESTSRC 	:= test_tlist.c main_test.c test_tinfo_fdarr.c test_cinfo_ser.c test_checkof_topic_exists.c
+TESTSRC 	:= test_tlist.c main_test.c test_tinfo_fdarr.c test_cinfo_ser.c test_checkof_topic_exists.c test_serv_loadtest.c
 
 SERVOBJ 	:= $(addprefix $(OBJDIR)/, $(patsubst %.c, %.o, $(SERVSRC)))
 CLIENTOBJ 	:= $(addprefix $(OBJDIR)/, $(patsubst %.c, %.o, $(CLIENTSRC)))
