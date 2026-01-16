@@ -41,7 +41,7 @@ int destroy_cinfo(cinfo_t* client) {
 	if(client->topic_name)	free(client->topic_name);
 	client->topic_name = NULL;
 
-	if(client)				free(client);
+	if(client) free(client);
 	client = NULL;
 	
 

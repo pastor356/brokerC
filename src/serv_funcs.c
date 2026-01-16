@@ -53,6 +53,8 @@ void* thr_func(void* arg) {
 	size_t msglen = 0;
 
 
+	char notif_buf[5];
+
 	while(quitflag != 1) {
 
 		pthread_rwlock_rdlock(&self_topic->m);
@@ -65,6 +67,15 @@ void* thr_func(void* arg) {
 
 		if((poll_retval = poll_fdarr(copy_fdarr, poll_timeout)) < 0) {
 			perror("poll_fdarr() failed");
+		} else if(poll_retval == 0) { // event on 
+									  // thread-notification descroptor
+			if(read(copy_fdarr->fdarr[poll_retval].fd, notif_buf, 5) < 0) {
+				perror("read() in thread-notification fd");
+			}
+
+			printf("got a notification\n");
+			continue;
+
 		} else if(poll_retval > 0) {
 
 			// RECV MSG
@@ -96,6 +107,11 @@ void* thr_func(void* arg) {
 					pthread_rwlock_unlock(&self_topic->m);
 
 				} else if(nbytesrcv > 0) {
+
+					if(nbytesrcv < 4) {
+						printf("GOT A NOTIF\n");
+						continue;
+					}
 
 					msglen = strlen(buf);
 				

@@ -91,6 +91,12 @@ int main(void) {
 
 			} else {
 				printf("unknown role for client. skipping\n");
+				continue;
+			}
+
+			// notify thread about new client
+			if(write(currtopic->topic->notif[1], "U", 2) < 0) {
+				perror("write() while notifying thread about new client");
 			}
 
 		} else if(topic_idx < 0) { // topic doesn't exists => time to create one
@@ -106,6 +112,7 @@ int main(void) {
 				push_backf(newtopic->fdarr, cfd);
 			} else {
 				printf("unknown role for client. skipping\n");
+				continue;
 			}
 
 			push_back(&root, newtopic);
