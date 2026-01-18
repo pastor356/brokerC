@@ -6,7 +6,7 @@ int thread_no = 0;
 pthread_attr_t attr;
 
 void sigrtmin(int signo) {
-	printf("sigrtmin\n");
+	if(signo == SIGRTMIN) printf("\nsigrtmin\n");
 }
 
 
@@ -37,7 +37,7 @@ void* prod_func(void* arg) {
 	char topic[VBUFSIZ];
 	snprintf(topic, VBUFSIZ, "topic%d", thread);
 
-	size_t cons_len = 2;
+	size_t cons_len = 20;
 	pthread_t cons[cons_len];
 	for(size_t i = 0; i < cons_len; ++i) {
 		// every prod creates cons's for himself
@@ -67,7 +67,7 @@ void* prod_func(void* arg) {
 	msg.hsize = snprintf(hdrbuf, VBUFSIZ, "%s%s%s%d", topic, HDRDELIM, "cli", thread);
 	strcpy(msg.header, hdrbuf);
 
-	size_t nmsg = 10;
+	size_t nmsg = 50;
 	char bodybuf[VBUFSIZ];
 	memset(bodybuf, 0, VBUFSIZ);
 	char serbuf[VBUFSIZ];
@@ -79,7 +79,7 @@ void* prod_func(void* arg) {
 
 		srsize = serialize(&msg, serbuf, VBUFSIZ);
 		
-		sendn(self_fd, serbuf, srsize, 0);
+		sendn(self_fd, serbuf, strlen(serbuf), 0);
 		fsync(self_fd);
 		printf("sent msg: %s\n", serbuf);
 
@@ -97,7 +97,6 @@ exit:
 		pthread_join(cons[i], NULL);
 	}
 
-	perror("prod_func():");
 	destroy_cinfo(client);
 	init_msg(&msg, 1);
 	pthread_exit(NULL);
@@ -161,6 +160,8 @@ void* cons_func(void* arg) {
 		memset(recvbuf, 0, VBUFSIZ);
 		nbytesrcv = recv(self_fd, recvbuf, VBUFSIZ, 0);
 
+		fsync(self_fd);
+
 		printf("recv msg: %s\n", recvbuf);
 
 		if(nbytesrcv < 0) {
@@ -178,10 +179,8 @@ exit:
 }
 
 
-
-
 void test_serv_loadtest(void) {
-	size_t prod_len = 1;
+	size_t prod_len = 10;
 
 	pthread_t prod_arr[prod_len];
 

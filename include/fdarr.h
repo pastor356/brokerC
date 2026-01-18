@@ -4,8 +4,6 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-
-
 typedef struct fd_array {
 	struct pollfd* fdarr;
 	size_t sz;
@@ -48,4 +46,3 @@ int delete_client(fdarr_t* arr, ssize_t idx);
 int push_frontp(fdarr_t* arr, struct pollfd* fd);
 int push_frontf(fdarr_t* arr, int fd);
 */ 
-

@@ -54,6 +54,7 @@ void* thr_func(void* arg) {
 
 
 	char notif_buf[5];
+	memset(buf, 0, VBUFSIZ);
 
 	while(quitflag != 1) {
 
@@ -81,7 +82,7 @@ void* thr_func(void* arg) {
 			// RECV MSG
 			if(copy_fdarr->fdarr[poll_retval].revents & (POLLIN | POLLHUP)) {
 				
-				nbytesrcv = recvn(copy_fdarr->fdarr[poll_retval].fd, buf, VBUFSIZ, 0);
+				nbytesrcv = recvn(copy_fdarr->fdarr[poll_retval].fd, buf, VBUFSIZ - 1, 0);
 
 				if(nbytesrcv < 0) {
 					perror("recvn() failed");
@@ -100,18 +101,11 @@ void* thr_func(void* arg) {
 						if(delete_client(self_topic->prod_fdarr, idx_to_pop) < 0) {
 							printf("%s: delete_client() failed\n", __func__);
 						}
-
-						
 					}
 
 					pthread_rwlock_unlock(&self_topic->m);
 
 				} else if(nbytesrcv > 0) {
-
-					if(nbytesrcv < 4) {
-						printf("GOT A NOTIF\n");
-						continue;
-					}
 
 					msglen = strlen(buf);
 				
@@ -195,7 +189,8 @@ ssize_t recvn(int fd, void* ptr, size_t n, int flag) {
 		nleft -= nread;
 		ptr += nread;
 	}
-	
+
+			
 	return(n-nleft);
 }
 
