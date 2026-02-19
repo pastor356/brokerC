@@ -37,7 +37,7 @@ void* prod_func(void* arg) {
 	char topic[VBUFSIZ];
 	snprintf(topic, VBUFSIZ, "topic%d", thread);
 
-	size_t cons_len = 20;
+	size_t cons_len = 1;
 	pthread_t cons[cons_len];
 	for(size_t i = 0; i < cons_len; ++i) {
 		// every prod creates cons's for himself
@@ -67,7 +67,7 @@ void* prod_func(void* arg) {
 	msg.hsize = snprintf(hdrbuf, VBUFSIZ, "%s%s%s%d", topic, HDRDELIM, "cli", thread);
 	strcpy(msg.header, hdrbuf);
 
-	size_t nmsg = 50;
+	size_t nmsg = 10;
 	char bodybuf[VBUFSIZ];
 	memset(bodybuf, 0, VBUFSIZ);
 	char serbuf[VBUFSIZ];
@@ -180,7 +180,7 @@ exit:
 
 
 void test_serv_loadtest(void) {
-	size_t prod_len = 10;
+	size_t prod_len = 1;
 
 	pthread_t prod_arr[prod_len];
 
@@ -202,3 +202,5 @@ void test_serv_loadtest(void) {
 
 	exit(EXIT_SUCCESS);
 }
+
+

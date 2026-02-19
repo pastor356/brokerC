@@ -1,7 +1,5 @@
 #include "header.h"
 
-
-
 int init_serv(const char* path) {
 	int fd, slen, err;
 	struct sockaddr_un un;
@@ -51,8 +49,6 @@ void* thr_func(void* arg) {
 	init_fdarr(&copy_fdarr, 10);
 
 	size_t msglen = 0;
-
-
 	char notif_buf[5];
 	memset(buf, 0, VBUFSIZ);
 
@@ -234,11 +230,3 @@ int delete_client(fdarr_t* arr, ssize_t idx) {
 
 	return(0);
 }
-
-		
-
-
-
-
-
-

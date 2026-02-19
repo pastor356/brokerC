@@ -90,8 +90,3 @@ int deserialize_cinfo(cinfo_t* dst, char* src) {
 
 	return(0);
 }
-
-
-
-
-
