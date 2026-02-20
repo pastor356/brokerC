@@ -7,7 +7,7 @@
 
 int main(void) {
 
-	test_serv_loadtest();
+	test_serializer();
 
 	exit(EXIT_SUCCESS);
 }
