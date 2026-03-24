@@ -3,6 +3,7 @@
 #include "list_tinfo.h"
 #include "client_info.h"
 #include "fdarr.h"
+#include "serializer.h"
 
 
 int main(int argc, char** argv) {
@@ -70,7 +71,7 @@ int main(int argc, char** argv) {
 	char buf[VBUFSIZ];
 	int buflen = 0;
 	char serbuf[VBUFSIZ];
-	size_t nbytessnd, nbytesrcv;
+	ssize_t nbytessnd, nbytesrcv;
 	
 	memset(buf, 0, VBUFSIZ);
 	memset(serbuf, 0, VBUFSIZ);
@@ -86,29 +87,17 @@ int main(int argc, char** argv) {
 			strcpy(msg.body, buf);
 			msg.bsize = buflen;
 
-			if(serialize(&msg, serbuf, VBUFSIZ) < 0) {
-				printf("%s:%s::serialize() failed\n", __FILE__, __func__);
-				continue;
-			}
-
-
-			if((nbytessnd = send(fd, serbuf, VBUFSIZ, 0)) < 0) {
-				perror("send() failed");
+			if((nbytessnd = send_msg(fd, &msg, buf, VBUFSIZ, 0)) < 0) {
+				perror("send_msg() failed");
 			}
 
 		} else if(role == CONS) {
 
-			if((nbytesrcv = recv(fd, serbuf, VBUFSIZ, 0)) < 0) {
-				perror("recv() in client.c failed");
-				if(EINTR == errno) break;
+			if((nbytesrcv = recv_msg(fd, &msg, serbuf, VBUFSIZ, 0)) < 0) {
+				perror("recv_msg() failed");
 			} else if(nbytesrcv == 0) {
 				printf("recv() == 0: connection closed\n");
 				break;
-			}
-
-			if(deserialize(serbuf, &msg) < 0) {
-				printf("%s:%s::deserialize() failed\n", __FILE__, __func__);
-				continue;
 			}
 
 			print_msgt(&msg);
@@ -119,6 +108,15 @@ int main(int argc, char** argv) {
 
 	} // while(quitflag != 1)
 	
+
+	msg.hsize = 0;
+	msg.bsize = 0;
+
+	// send notification about disconnection to server
+	send_msg(fd, &msg, buf, VBUFSIZ, 0);
+
+	close(fd);
+
 	if(init_msg(&msg, 1) < 0) {
 		printf("%s:%s::init_msg(&msg, 1) failed\n", __FILE__, __func__);
 	}

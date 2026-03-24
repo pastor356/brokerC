@@ -1,5 +1,4 @@
 #include "serializer.h"
-#include <strings.h>
 
 
 void* init_serbuf(size_t nbytes) {
@@ -7,7 +6,7 @@ void* init_serbuf(size_t nbytes) {
 		printf("%s: bad params\n", __func__); return(NULL);
 	}
 
-	void* buf = malloc(nbytes);
+	void* buf = malloc(nbytes + 1);
 	if(buf == NULL) {
 		printf("%s: malloc() failed\n", __func__);
 		return(NULL);
@@ -28,7 +27,7 @@ int destroy_serbuf(void* buf) {
 }
 
 int serialize_metadata(void* buf, size_t bufsiz, uint32_t hsiz, uint32_t bsiz) {
-	if(!buf && bufsiz < sizeof(hsiz)*2 + 1) {
+	if(!buf || bufsiz < sizeof(hsiz)*2 + 1) {
 		printf("%s: bad params\n", __func__);
 		return(-1);
 	}
@@ -42,7 +41,7 @@ int serialize_metadata(void* buf, size_t bufsiz, uint32_t hsiz, uint32_t bsiz) {
 
 
 int deserialize_metadata(void* buf, size_t bufsiz, uint32_t* hsiz, uint32_t* bsiz) {
-	if(!buf && !hsiz && !hsiz && bufsiz < 2*sizeof(uint32_t) + 1) {
+	if(!buf || !hsiz || !hsiz || bufsiz < 2*sizeof(uint32_t) + 1) {
 		printf("%s: bad params\n", __func__);
 		return(-1);
 	}
@@ -58,7 +57,7 @@ int deserialize_metadata(void* buf, size_t bufsiz, uint32_t* hsiz, uint32_t* bsi
 int serialize_data(void* buf, size_t bufsiz, 
 					const char* hdr, uint32_t hsiz, 
 					const char* body, uint32_t bsiz) {
-	if(!buf && bufsiz < hsiz + bsiz + 1) {
+	if(!buf || bufsiz < hsiz + bsiz + 1) {
 		printf("%s: bad params\n", __func__);
 		return(-1);
 	}
@@ -87,30 +86,36 @@ int serialize_data(void* buf, size_t bufsiz,
 int deserialize_data(void* buf, size_t bufsiz, 
 					char* hdr, uint32_t hsiz,
 					char* body, uint32_t bsiz) {
-	if(!buf && !hsiz && !hsiz && bufsiz < hsiz + bsiz + 1) {
+	if(!buf || !hsiz || !bsiz || bufsiz < hsiz + bsiz) {
 		printf("%s: bad params\n", __func__);
 		return(-1);
 	}
 
+
 	memcpy(hdr, buf, hsiz);
+	hdr[hsiz] = '\0';
+
 	memcpy(body, buf + hsiz, bsiz);
+	body[bsiz] = '\0';
 
 	return(0);
 }
 
 
+
 int send_msg(int fd, const msg_t* msg, void* buf, size_t bufsiz, int flags) {
-	if(fd < 0 && !msg) {
+	if(fd < 0 || !msg || msg->hsize + msg->bsize >= bufsiz) {
 		printf("%s: bad params\n", __func__);
 		return(-1);
 	}
 
-	ssize_t n; 
+	ssize_t n, nbytessnd;
+	
+	serialize_metadata(buf, bufsiz, msg->hsize, msg->bsize);
 
-	n = serialize_metadata(buf, bufsiz, msg->hsize, msg->bsize);
-
-	if(sendn(fd, buf, n, flags) < 0) {
+	if((nbytessnd = sendn(fd, buf, 8, flags)) < 0) {
 		perror("sendn() in send_msg() failed");
+		return(-1);
 	}
 
 	memset(buf, 0, bufsiz);
@@ -118,33 +123,44 @@ int send_msg(int fd, const msg_t* msg, void* buf, size_t bufsiz, int flags) {
 	n = serialize_data(buf, bufsiz, msg->header, msg->hsize,
 					msg->body, msg->bsize);
 
-	if(sendn(fd, buf, n, flags) < 0) {
+	if(n < 0) return(-1);
+
+	if((nbytessnd += sendn(fd, buf, n, flags)) < 8) {
 		perror("sendn() in send_msg() failed");
+		return(-1);
 	}
 
 	memset(buf, 0, bufsiz);
 
-	return(0);
+	return(nbytessnd);
 }
 
 
 
 int recv_msg(int fd, msg_t* msg, void* buf, size_t bufsiz, int flags) {
-	if(fd < 0 && !msg) {
+	if(fd < 0 || !msg) {
 		printf("%s: bad params\n", __func__);
 		return(-1);
 	}
 
-	if(recvn(fd, buf, 8, flags) < 0) {
+	ssize_t nbytesrcv = 0;
+
+	if((nbytesrcv = recvn(fd, buf, 8, flags)) < 0) {
 		perror("recvn() in recv_msg() failed");
+		return(-1);
 	}
 
 	deserialize_metadata(buf, bufsiz, &msg->hsize, &msg->bsize);
 
+	if(msg->hsize == 0 && msg->bsize == 0) {
+		return(0);
+	}
+
 	memset(buf, 0, bufsiz);
 
-	if(recvn(fd, buf, msg->hsize + msg->bsize, flags) < 0) {
+	if((nbytesrcv += recvn(fd, buf, msg->hsize + msg->bsize - 1, flags)) < 0) {
 		perror("recvn() in recv_msg() failed");
+		return(-1);
 	}
 
 	deserialize_data(buf, bufsiz, msg->header, msg->hsize,
@@ -152,5 +168,5 @@ int recv_msg(int fd, msg_t* msg, void* buf, size_t bufsiz, int flags) {
 
 	memset(buf, 0, bufsiz);
 
-	return(0);
+	return(nbytesrcv);
 }

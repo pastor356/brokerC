@@ -7,8 +7,8 @@
 
 int main(void) {
 
-	test_serializer();
 
+	test_servinfo();
 	exit(EXIT_SUCCESS);
 }
 

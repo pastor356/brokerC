@@ -16,7 +16,7 @@ void test_cinfo_ser(void);
 void test_checkifexists(void);
 void test_cpy_arr(void);
 void test_serializer(void);
-
+void test_servinfo(void);
 
 void test_serv_loadtest(void);
 void* cons_func(void* arg);

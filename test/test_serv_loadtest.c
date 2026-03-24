@@ -4,6 +4,7 @@
 pthread_mutex_t m = PTHREAD_MUTEX_INITIALIZER;
 int thread_no = 0;
 pthread_attr_t attr;
+size_t nmsg = 1;
 
 void sigrtmin(int signo) {
 	if(signo == SIGRTMIN) printf("\nsigrtmin\n");
@@ -37,13 +38,15 @@ void* prod_func(void* arg) {
 	char topic[VBUFSIZ];
 	snprintf(topic, VBUFSIZ, "topic%d", thread);
 
-	size_t cons_len = 1;
+	size_t cons_len = 2;
 	pthread_t cons[cons_len];
 	for(size_t i = 0; i < cons_len; ++i) {
 		// every prod creates cons's for himself
 		// thread passed to cons_func() is topic_no
 		pthread_create(&cons[i], &attr, cons_func, &thread); 
+		sleep(1);
 	}
+
 
 	cinfo_t *client = create_cinfo();
 	init_cinfo(client, topic, 1);
@@ -63,39 +66,55 @@ void* prod_func(void* arg) {
 	printf("sent introduction_buf: %s\n", introduce_buf);
 
 	
+	ssize_t n = 0;
 	char hdrbuf[VBUFSIZ];
-	msg.hsize = snprintf(hdrbuf, VBUFSIZ, "%s%s%s%d", topic, HDRDELIM, "cli", thread);
+	n = snprintf(NULL, n, "%s%s%s%d", topic, HDRDELIM, "cli", thread);
+	++n;
+	msg.hsize = snprintf(hdrbuf, n, "%s%s%s%d", topic, HDRDELIM, "cli", thread);
 	strcpy(msg.header, hdrbuf);
+	n = 0;
 
-	size_t nmsg = 10;
 	char bodybuf[VBUFSIZ];
 	memset(bodybuf, 0, VBUFSIZ);
 	char serbuf[VBUFSIZ];
 
+	// NEW SERIALIZER
+	void* buf = init_serbuf(VBUFSIZ);
+	
+
 	size_t srsize;
 	for(size_t i = 0; i < nmsg; ++i) {
-		msg.bsize = snprintf(bodybuf, VBUFSIZ, "msg no %ld", i);
+		n = snprintf(NULL, n, "msg no %ld", i);
+		++n;
+
+		msg.bsize = snprintf(bodybuf, n, "msg no %ld", i);
 		strcpy(msg.body, bodybuf);
 
-		srsize = serialize(&msg, serbuf, VBUFSIZ);
-		
-		sendn(self_fd, serbuf, strlen(serbuf), 0);
+		//srsize = serialize(&msg, serbuf, VBUFSIZ);
+		//sendn(self_fd, serbuf, strlen(serbuf), 0);
+
+		send_msg(self_fd, &msg, buf, VBUFSIZ, 0);
+
 		fsync(self_fd);
 		printf("sent msg: %s\n", serbuf);
 
 		memset(bodybuf, 0, VBUFSIZ);
 		memset(serbuf, 0, VBUFSIZ);
+		n = 0;
 		sleep(1);
 	}
 
 	goto exit;
 
 exit:
+	sleep(3);
 	for(size_t i = 0; i < cons_len; ++i) {
 		printf("prod_func(): joining cons's threads: %ld\n", i);
 		pthread_kill(cons[i], SIGRTMIN);
 		pthread_join(cons[i], NULL);
 	}
+
+	destroy_serbuf(buf);
 
 	destroy_cinfo(client);
 	init_msg(&msg, 1);
@@ -154,15 +173,21 @@ void* cons_func(void* arg) {
 
 	char recvbuf[VBUFSIZ];
 	ssize_t nbytesrcv = 0;
-	size_t nmsg = 10;
+
+
+	// NEW SERIALIZER
+	void* buf = init_serbuf(VBUFSIZ);
 
 	for(size_t i = 0; i < nmsg; ++i) {
-		memset(recvbuf, 0, VBUFSIZ);
-		nbytesrcv = recv(self_fd, recvbuf, VBUFSIZ, 0);
+		//memset(recvbuf, 0, VBUFSIZ);
+		//nbytesrcv = recv(self_fd, recvbuf, VBUFSIZ, 0);
+
+		recv_msg(self_fd, &msg, buf, VBUFSIZ, 0);
 
 		fsync(self_fd);
 
-		printf("recv msg: %s\n", recvbuf);
+		print_msgt(&msg);
+		//printf("recv msg: %s\n", recvbuf);
 
 		if(nbytesrcv < 0) {
 			if(errno == EINTR) goto exit;
@@ -173,6 +198,7 @@ void* cons_func(void* arg) {
 	goto exit;
 
 exit:
+	destroy_serbuf(buf);
 	init_msg(&msg, 1);
 	destroy_cinfo(client);
 	pthread_exit(NULL);

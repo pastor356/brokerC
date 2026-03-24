@@ -88,7 +88,6 @@ int set_topicname_tinfo(tinfo_t* topic, const char* topicname) {
 	return(0);
 }
 
-
 int destroy_tinfo(tinfo_t* topic) {
 	if(!topic) {
 		printf("%s: bad params\n", __func__);
@@ -105,4 +104,54 @@ int destroy_tinfo(tinfo_t* topic) {
 	free(topic->tid);
 	free(topic);
 	return(0);
+}
+
+
+ssize_t recvn(int fd, void* ptr, size_t n, int flag) {
+	size_t nleft;
+	ssize_t nread;
+	
+	nleft = n;
+	while(nleft > 0) {
+		if((nread = recv(fd, ptr, nleft, flag)) < 0) {
+			if(nleft == n) return(-1);
+			else break;
+		} else if(nread == 0) {
+			break;
+		} else if(nread < 0 && errno == EINTR) {
+			perror("recvn() interrupted");
+			break;
+		}
+
+		nleft -= nread;
+		ptr += nread;
+	}
+
+			
+	return(n-nleft);
+}
+
+
+ssize_t sendn(int fd, void* ptr, size_t n, int flag) {
+	size_t nleft;
+	ssize_t nwritten;
+	
+	nleft = n;
+	
+	while(nleft > 0) {
+		if((nwritten = send(fd, ptr, nleft, flag)) < 0) {
+			if(nleft == n) return(-1);
+			else break;
+		} else if(nwritten == 0) {
+			break; 
+		} else if(nwritten < 0 && errno == EINTR) {
+			perror("sendn() interrupted");
+			break;
+		}
+
+		nleft -= nwritten;
+		ptr += nwritten;
+	}
+	
+	return(n - nleft);
 }

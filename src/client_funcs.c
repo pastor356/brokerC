@@ -1,4 +1,5 @@
 #include "header.h"
+#include "serializer.h"
 #include "client_info.h"
 
 int init_client(const char* path, const char* servpath, struct sockaddr_un* sun, ssize_t* slen) {
@@ -66,4 +67,7 @@ void print_help(void) {
 			"\t(char*) client_name is name of client\n");
 	return;
 }
+
+
+//int gettopicinfo(const char* serv, const char* topic, ) {
 

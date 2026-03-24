@@ -205,27 +205,7 @@ int poll_fdarr(fdarr_t* arr, int poll_timeout) {
 		for(; i < arr->sz; ++i) {
 			if(arr->fdarr[i].revents & (POLLIN | POLLHUP)) return(i);
 		}
-	}
+	} 
 
 	return(-1);
 }
-
-
-
-
-
-
-
-
-
-
-	
-
-		
-	
-
-
-
-		
-
-
