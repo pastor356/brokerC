@@ -8,6 +8,14 @@ void test_servinfo(void) {
 	push_back_si(si, "newtopic", 3, 2);
 
 
+	push_back_si(si, "newnwetopic", 3, 3);
+	push_back_si(si, "newnwetopic", 3, 3);
+	push_back_si(si, "newnwetopic", 3, 3);
+	push_back_si(si, "newnwetopic", 3, 3);
+	push_back_si(si, "newnwetopic", 3, 3);
+	push_back_si(si, "newnwetopic", 3, 3);
+
+
 
 
 	destroy_servinfo(si);

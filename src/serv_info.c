@@ -58,7 +58,11 @@ _topic* create_topic(void) {
 	return(t);
 }
 
-int init_topic(_topic** topic, const char* topicname, size_t prodlen, size_t conslen) {
+
+
+
+
+int init_topic(_topic* topic, const char* topicname, size_t prodlen, size_t conslen) {
 	if(!topicname) {
 		printf("%s: bad params\n", __func__);
 		return(-1);
@@ -75,6 +79,8 @@ int init_topic(_topic** topic, const char* topicname, size_t prodlen, size_t con
 	return(0);
 }
 
+
+
 int destroy_topic(_topic* topic) {
 	if(!topic || !(topic->_topicname)) {
 		printf("%s: bad params\n", __func__);
@@ -82,7 +88,6 @@ int destroy_topic(_topic* topic) {
 	}
 
 	free(topic->_topicname);
-	free(topic);
 
 	return(0);
 }
@@ -102,6 +107,8 @@ serv_info_t* create_servinfo(void) {
 
 	return(si);
 }
+
+
 
 int init_servinfo(serv_info_t* si, const char* servname) {
 	if(!servname) {
@@ -127,11 +134,11 @@ int push_back_si(serv_info_t* si, const char* topicname, size_t plen, size_t cle
 	}
 
 	if(TS_SIZE == si->topic_count) {
-		_topic* newt = (_topic*) alloc(si->topic_count * 2);
+		_topic* newt = (_topic*) alloc(si->topic_count * 2 * sizeof(_topic));
 
 		// copy data to new set
 		for(size_t i = 0; i < si->topic_count; ++i) {
-			memcpy(newt, &si->topicset[i], sizeof(si->topicset[i]));
+			memcpy(&newt[i], &si->topicset[i], sizeof(si->topicset[i]));
 		}
 
 		// delete oldset
@@ -150,7 +157,7 @@ int push_back_si(serv_info_t* si, const char* topicname, size_t plen, size_t cle
 	return(0);
 }
 
-	
+
 
 
 int destroy_servinfo(serv_info_t* si) {
@@ -162,49 +169,15 @@ int destroy_servinfo(serv_info_t* si) {
 	if(si->servname) free(si->servname);
 
 	for(size_t i = 0; i < si->topic_count; ++i) {
-		free(si->topicset[i]._topicname);
+		destroy_topic(&si->topicset[i]);
 	}
 
-	//if(si->topicset) free(si->topicset);
+	if(si->topicset) free(si->topicset);
 
 	free(si);
 
 	return(0);
 }
-
-
-	
-
-
-	
-
-
-
-
-
-
-
-
-
-
-
-
-	
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
