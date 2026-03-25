@@ -6,13 +6,13 @@
 #include <setjmp.h>
 #include <string.h>
 
-// topicset size
+// initial topicset size
 #define TS_SIZE 5
 
 typedef struct _topic {
-	char* _topicname;
-	uint32_t _prodlen;
-	uint32_t _conslen;
+	char*		 _topicname;
+	uint32_t	 _prodlen;
+	uint32_t	 _conslen;
 } _topic;
 
 _topic* create_topic(void);
@@ -30,7 +30,6 @@ typedef struct serv_info {
 
 serv_info_t* create_servinfo(void);
 int init_servinfo(serv_info_t* si, const char* servname);
-
 int push_back_si(serv_info_t* si, const char* topicname, size_t plen, size_t clen);
-
 int destroy_servinfo(serv_info_t* si);
+

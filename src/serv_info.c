@@ -1,13 +1,15 @@
 #include "serv_info.h"
 
 void sigsegv(int signo) {
-	printf("\ncaught SIGSEGV\n");
+	if(signo == SIGSEGV) printf("\ncaught SIGSEGV\n"); 
 }
+	
+
 
 void* alloc(size_t nbytes) {
 	if(nbytes == 0) return NULL;
 
-	int err, i;
+	int err;
 	jmp_buf buf; void* t = NULL;
 
 	struct sigaction act, oldact;
@@ -24,7 +26,7 @@ void* alloc(size_t nbytes) {
 		printf("%s failed to allocate memory second time\n", __func__);
 	} else if(err == 3) {
 		printf("%s failed to allocate memory third time\n", __func__);
-		printf("something is wrong",
+		printf("something is wrong"
 				"emergency exit");
 		sigaction(SIGSEGV, &oldact, NULL);
 		t = NULL;
@@ -49,12 +51,12 @@ void* alloc(size_t nbytes) {
 }
 
 
+
 _topic* create_topic(void) {
 	_topic* t = (_topic*) alloc(sizeof(_topic));
 
 	if(t == NULL) printf("alloc() in %s failed\n", __func__);
 
-	
 	return(t);
 }
 
@@ -95,7 +97,6 @@ int destroy_topic(_topic* topic) {
 
 
 
-
 serv_info_t* create_servinfo(void) {
 	serv_info_t* si = (serv_info_t*) alloc(sizeof(serv_info_t));
 
@@ -125,6 +126,7 @@ int init_servinfo(serv_info_t* si, const char* servname) {
 
 	return(0);
 }
+
 
 
 int push_back_si(serv_info_t* si, const char* topicname, size_t plen, size_t clen) { 
@@ -159,7 +161,6 @@ int push_back_si(serv_info_t* si, const char* topicname, size_t plen, size_t cle
 
 
 
-
 int destroy_servinfo(serv_info_t* si) {
 	if(!si) {
 		printf("%s: bad params\n", __func__);
@@ -178,7 +179,3 @@ int destroy_servinfo(serv_info_t* si) {
 
 	return(0);
 }
-
-
-
-
